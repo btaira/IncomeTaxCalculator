@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Income Tax for Dummies</title>
+<meta name="description" content="Interactive income tax explainer for California residents. Enter your own income, choose tax year 2026 or 2027, and see federal and California brackets, how dividends and gains stack, NIIT and muni tax-equivalent yields.">
+<link rel="canonical" href="https://btaira.github.io/IncomeTaxCalculator/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Gochi+Hand&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* Layout: a hand-drawn tax notebook. Inputs and results first, the reference panels (1-11) underneath.
+   Color: paper, ink, and five marker colors that each keep one job (blue = reference, red = you, purple = muni, green = good news, orange = caution).
+   Type: Architects Daughter for headings, Patrick Hand for text and numbers, Gochi Hand for margin notes. */
+:root{
+  color-scheme:light;
+  --paper:#fffdf7; --card:#ffffff; --ink:#1d2433; --muted:#566074; --line:#44506b; --hair:#d5dbea;
+  --blue:#2f5fd0; --blue-bg:#eaf1ff; --green:#23823d; --green-bg:#e9f7ec; --orange:#c96d10; --orange-bg:#fff2e0;
+  --purple:#7a3fc0; --purple-bg:#f3eaff; --red:#c7263d; --red-bg:#ffe9ec; --hl:#ffe9a8; --yellow:#fff3b0;
+  --thead:#e7edfb; --note:#fff3a6; --note-ink:#1d2433; --shadow:#c9ccd6;
+  --b1:#dbe6ff; --b2:#bcd0fb; --b3:#9bb8f6; --b4:#7a9fee; --b5:#5a85e0; --b6:#3f69c8; --b7:#2b4fa6;
+  --g0:#bfe8c8; --g15:#d7c1f5; --g20:#f6b4be;
+  --f-head:"Architects Daughter","Segoe Print","Comic Sans MS",cursive;
+  --f-body:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;
+  --f-note:"Gochi Hand","Segoe Print","Comic Sans MS",cursive;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#12151c; --card:#1a1f2b; --ink:#e9edf6; --muted:#a2abbd; --line:#7d8aa8; --hair:#2f384c;
+    --blue:#8fb0ff; --blue-bg:#1d2a4d; --green:#6fd68a; --green-bg:#16301f; --orange:#ffb15e; --orange-bg:#3a2a14;
+    --purple:#c39bff; --purple-bg:#2b1f45; --red:#ff7b8d; --red-bg:#3d1a22; --hl:#4d3f10; --yellow:#4d4510;
+    --thead:#222b44; --note:#e8d768; --note-ink:#1d2433; --shadow:#05070b;
+    --b1:#25335a; --b2:#2e4377; --b3:#3a5493; --b4:#4a69b0; --b5:#5f80cc; --b6:#7c9be0; --b7:#9fb8f0;
+    --g0:#1f4a2b; --g15:#44306b; --g20:#6b2a37;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#12151c; --card:#1a1f2b; --ink:#e9edf6; --muted:#a2abbd; --line:#7d8aa8; --hair:#2f384c;
+  --blue:#8fb0ff; --blue-bg:#1d2a4d; --green:#6fd68a; --green-bg:#16301f; --orange:#ffb15e; --orange-bg:#3a2a14;
+  --purple:#c39bff; --purple-bg:#2b1f45; --red:#ff7b8d; --red-bg:#3d1a22; --hl:#4d3f10; --yellow:#4d4510;
+  --thead:#222b44; --note:#e8d768; --note-ink:#1d2433; --shadow:#05070b;
+  --b1:#25335a; --b2:#2e4377; --b3:#3a5493; --b4:#4a69b0; --b5:#5f80cc; --b6:#7c9be0; --b7:#9fb8f0;
+  --g0:#1f4a2b; --g15:#44306b; --g20:#6b2a37;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.25;padding-inline:16px;padding-block:14px 28px}
+.wrap{max-width:1120px;margin-inline:auto;display:flex;flex-direction:column;gap:12px}
+.hdr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:64px;height:64px;flex:none}
+.title{font-family:var(--f-head);font-weight:400;font-size:clamp(26px,5.6vw,50px);letter-spacing:.5px;line-height:1.05;color:var(--blue);flex:1 1 320px;min-width:0;text-wrap:balance}
+.title .rich{background:var(--yellow);color:var(--ink);padding:0 .3em;border-radius:.3em;white-space:nowrap}
+.note{flex:0 0 auto;max-width:170px;background:var(--note);color:var(--note-ink);border:2px solid var(--ink);border-radius:4px;padding:6px 9px;font-family:var(--f-note);font-size:15px;line-height:1.1;transform:rotate(2deg);box-shadow:2px 2px 0 var(--shadow)}
+.row{display:grid;gap:12px;min-width:0}
+.cols-3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cols-2{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.cols-w{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.cols-789{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.cols-789>.wide{grid-column:1/-1}
+@media (max-width:900px){.cols-789{grid-template-columns:minmax(0,1fr)}}
+.cols-45{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+@media (max-width:900px){.cols-45{grid-template-columns:minmax(0,1fr)}}
+.cols-in{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.panel{border:2.5px solid var(--blue);border-radius:12px;padding:10px 12px 12px;background:var(--card);min-width:0;position:relative}
+.p-red{border-color:var(--red)} .p-purple{border-color:var(--purple)} .p-green{border-color:var(--green)} .p-orange{border-color:var(--orange)}
+.ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px -4px 8px;padding:3px 8px 3px 4px;border-radius:9px;font-family:var(--f-head);font-size:clamp(15px,2.2vw,19px);text-transform:uppercase;letter-spacing:.3px;color:var(--blue);background:var(--blue-bg)}
+.ph small{font-family:var(--f-body);text-transform:none;font-size:15px;color:var(--muted);letter-spacing:0}
+.ph .n{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 4px;border-radius:13px;border:2px solid currentColor;font-size:15px;background:var(--card);flex:none}
+.ph.red{color:var(--red);background:var(--red-bg)} .ph.purple{color:var(--purple);background:var(--purple-bg)} .ph.green{color:var(--green);background:var(--green-bg)}
+.sub{font-size:15px;color:var(--muted);margin-bottom:6px}
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}
+th,td{border:1.3px solid var(--line);padding:3px 6px;text-align:center;vertical-align:middle;font-size:15px}
+th{background:var(--thead);font-family:var(--f-head);font-weight:400;font-size:13.5px;line-height:1.1}
+td.l,th.l{text-align:left}
+td.num,.num{font-variant-numeric:tabular-nums}
+.strong{-webkit-text-stroke:.5px currentColor}
+tr.on td{background:var(--hl)}
+tr.dim td{opacity:.55}
+.t-total td{background:var(--hl);font-weight:400}
+ul{list-style:none;padding:0}
+ul.bul li{position:relative;padding-left:15px;margin-bottom:6px}
+ul.bul li:before{content:"•";position:absolute;left:2px}
+.goal{border:2px solid var(--green);background:var(--green-bg);border-radius:9px;padding:6px 9px;margin-top:6px}
+.goal b{color:var(--green);font-weight:400;font-family:var(--f-head)}
+.red{color:var(--red)} .grn{color:var(--green)} .pur{color:var(--purple)}
+.hand{font-family:var(--f-note)}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+
+/* inputs */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-block;padding:4px 11px;border:2px solid var(--line);border-radius:999px;background:var(--card);font-size:15px}
+.seg input:checked+span{background:var(--hl);border-color:var(--red);color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px 12px}
+.f{display:flex;flex-direction:column;gap:2px;min-width:0}
+.f label{font-size:14px;color:var(--muted)}
+input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:5px 8px;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+input[type=text]:focus-visible{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.withp{position:relative}
+.withp input{padding-left:20px}
+.withp:before{content:"$";position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.withp.pc input{padding-left:8px;padding-right:22px}
+.withp.pc:before{content:none}
+.withp.pc:after{content:"%";position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.chk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+.btn{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:4px 12px;cursor:pointer}
+.btn:hover{background:var(--hl)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sec{font-family:var(--f-head);font-size:14px;text-transform:uppercase;letter-spacing:.4px;color:var(--red);margin:10px 0 4px}
+.cellin{width:100%;min-width:84px;text-align:right;padding:2px 6px 2px 16px;border-width:1.5px}
+.cellin.pc{min-width:52px;padding:2px 16px 2px 6px}
+
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-bottom:8px}
+.kpi{border:2px solid var(--purple);border-radius:10px;padding:5px 9px;background:var(--purple-bg)}
+.kpi .k{font-size:13.5px;color:var(--muted)}
+.kpi .v{font-family:var(--f-head);font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi.hot{border-color:var(--red);background:var(--red-bg)}
+.splitbar{display:flex;height:30px;border:2px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0 4px}
+.splitbar div{height:100%;min-width:0;overflow:hidden;white-space:nowrap;font-size:13px;display:flex;align-items:center;justify-content:center;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.s-fed{background:#3f69c8}.s-fedp{background:#7a3fc0}.s-niit{background:#c96d10}.s-med{background:#8a6d00}.s-ca{background:#c7263d}
+.room{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:15px}
+.room div{border:2px dashed var(--line);border-radius:8px;padding:4px 9px}
+.room b{font-weight:400;font-family:var(--f-head)}
+
+/* stack visual */
+.stack{position:relative;margin:28px 4px 50px}
+.bar{position:relative;height:34px;border:2px solid var(--line);border-radius:6px;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--hair) 6px 7px);margin-bottom:34px}
+.bar .seg1{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink);overflow:hidden;white-space:nowrap;border-right:1.5px solid var(--card)}
+.bar .lab{position:absolute;left:0;top:-21px;font-size:14px;color:var(--muted);white-space:nowrap}
+.mark{position:absolute;top:-6px;bottom:-30px;width:0;border-left:2.5px dashed var(--red);pointer-events:none}
+.mark span{position:absolute;bottom:-18px;left:4px;font-size:13px;color:var(--red);white-space:nowrap;background:var(--card);padding:0 2px}
+.mark.r span{left:auto;right:4px}
+.bk0{background:var(--b1)}.bk1{background:var(--b2)}.bk2{background:var(--b3)}.bk3{background:var(--b4)}.bk4{background:var(--b5);color:#fff!important}.bk5{background:var(--b6);color:#fff!important}.bk6{background:var(--b7);color:#fff!important}
+.z0{background:var(--g0)}.z15{background:var(--g15)}.z20{background:var(--g20)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:-2px}
+
+/* steps */
+.steps{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}
+.step{flex:1 1 92px;min-width:92px;border:2px solid var(--line);border-radius:9px;padding:5px 5px 6px;text-align:center;font-size:14px;line-height:1.1;background:var(--card)}
+.step b{display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;font-weight:400;font-family:var(--f-head);font-size:12px;color:#fff;margin-bottom:3px}
+.ck li{position:relative;padding-left:24px;margin-bottom:5px}
+.ck li:before{content:"✓";position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:4px;background:var(--green);color:#fff;text-align:center;line-height:17px;font-size:12px}
+.foot{font-size:13.5px;color:var(--muted);border-top:1.5px dashed var(--line);padding-top:8px;line-height:1.3}
+.ticker{font-family:var(--f-head);color:var(--blue);font-size:18px}
+.warn{border:2px solid var(--orange);background:var(--orange-bg);border-radius:9px;padding:6px 10px;margin-top:8px;font-size:14.5px}
+.warn ul{margin:2px 0 0}.warn li{margin-bottom:3px}
+details.panel>summary{cursor:pointer;font-family:var(--f-head);font-size:clamp(15px,2.2vw,19px);color:var(--blue);text-transform:uppercase;list-style:none;letter-spacing:.3px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary:before{content:"\25B8  "}details[open].panel>summary:before{content:"\25BE  "}
+details.panel>summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.bsec td{background:var(--thead);font-family:var(--f-head);font-size:13.5px;text-align:left}
+tr.tot td{background:var(--hl)}
+.assump{columns:2 300px;column-gap:18px}.assump li{break-inside:avoid;margin-bottom:5px}
+@media (max-width:520px){
+  .note{display:none}
+  th,td{padding:3px 4px;font-size:14.5px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.yearbar{padding:8px 12px}
+.yb-top{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
+.yb-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.yb-pick .seg{margin-bottom:0}
+.yb-lab{font-family:var(--f-head);font-size:17px;text-transform:uppercase;letter-spacing:.4px;color:var(--blue)}
+.yb-idx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yb-idx label{font-size:14.5px;color:var(--muted)}
+.yb-idx .withp{width:92px}
+.yb-note{font-size:15px;color:var(--muted);margin-top:6px;line-height:1.3}
+.yb-chips{display:flex;gap:6px 8px;flex-wrap:wrap;margin-bottom:4px}
+.chip{display:inline-block;padding:1px 10px;border-radius:999px;border:2px solid;font-size:14px;line-height:1.3}
+.chip.ok{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+.chip.proj{color:var(--orange);background:var(--orange-bg);border-color:var(--orange)}
+</style>
+</head>
+<body>
+
+<main class="wrap" id="app">
+
+<header class="hdr">
+  <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Money bag with a dollar sign">
+    <path d="M24 10 L28 18 H36 L40 10 Q32 14 24 10Z" fill="#c8923a" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M27 18 C10 26 6 44 12 54 C18 60 46 60 52 54 C58 44 54 26 37 18Z" fill="#e8b653" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M26 19 Q32 22 38 19" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+    <text x="32" y="48" text-anchor="middle" font-family="Architects Daughter, cursive" font-size="28" fill="var(--ink)">$</text>
+  </svg>
+  <h1 class="title">INCOME TAX FOR <span class="rich">DUMMIES</span></h1>
+  <div class="note">MAKE MORE<br>KEEP MORE<br>PAY THE RIGHT AMOUNT</div>
+</header>
+
+<!-- ======== TAX YEAR ======== -->
+<section class="panel yearbar" aria-labelledby="h-yr">
+  <div class="yb-top">
+    <div class="yb-pick"><span class="yb-lab" id="h-yr">Tax year</span><div class="seg" role="radiogroup" aria-label="Tax year" id="yr-seg"></div></div>
+    <div class="yb-idx" id="caidx-wrap" hidden><label for="i-caidx">Assumed CA indexing</label><div class="withp pc"><input type="text" id="i-caidx" inputmode="decimal" data-k="caIdx" data-kind="pct" autocomplete="off" aria-describedby="yr-note"></div></div>
+  </div>
+  <div class="yb-note" id="yr-note" role="status" aria-live="polite"></div>
+</section>
+
+<!-- ======== YOUR NUMBERS + SNAPSHOT ======== -->
+<div class="row cols-in">
+  <section class="panel p-red" aria-labelledby="h-in">
+    <div class="ph red" id="h-in"><span class="n">★</span>Your numbers <small>(change anything, it recalculates)</small></div>
+    <div class="sec" style="margin-top:0">Filing status</div>
+    <div class="seg" role="radiogroup" aria-label="Filing status">
+      <label><input type="radio" name="status" value="mfj"><span>Married filing jointly</span></label>
+      <label><input type="radio" name="status" value="single"><span>Single</span></label>
+      <label><input type="radio" name="status" value="hoh"><span>Head of household</span></label>
+    </div>
+    <div class="sec">Income this year</div>
+    <div class="fields">
+      <div class="f"><label for="i-salary">Salary &amp; bonus</label><div class="withp"><input type="text" id="i-salary" inputmode="numeric" data-k="salary" data-kind="money" autocomplete="off"></div></div>
+      <div class="f"><label for="i-rsu">RSUs (value at vest)</label><div class="withp"><input type="text" id="i-rsu" inputmode="numeric" data-k="rsu" data-kind="money" autocomplete="off"></div></div>
+      <div class="f"><label for="i-spw">Spouse / other Medicare wages</label><div class="withp"><input type="text" id="i-spw" inputmode="numeric" data-k="spouseWages" data-kind="money" autocomplete="off"></div></div>
+      <div class="f"><label for="i-qd">Qualified dividends</label><div class="withp"><input type="text" id="i-qd" inputmode="numeric" data-k="qd" data-kind="money" autocomplete="off"></div></div>
+      <div class="f"><label for="i-ond">Other dividends (non-qualified, REIT)</label><div class="withp"><input type="text" id="i-ond" inputmode="numeric" data-k="ond" data-kind="money" autocomplete="off"></div></div>
+      <div class="f"><label for="i-rental">Rental income (net)</label><div class="withp"><input type="text" id="i-rental" inputmode="numeric" data-k="rental" data-kind="money" autocomplete="off"></div></div>
+      <div class="f"><label for="i-interest">Taxable interest</label><div class="withp"><input type="text" id="i-interest" inputmode="numeric" data-k="interest" data-kind="money" autocomplete="off"></div></div>
+      <div class="f"><label for="i-stg">Short-term gains (held ≤ 1 yr)</label><div class="withp"><input type="text" id="i-stg" inputmode="numeric" data-k="stg" data-kind="money" autocomplete="off"></div></div>
+      <div class="f"><label for="i-ltg">Long-term gains (held &gt; 1 yr)</label><div class="withp"><input type="text" id="i-ltg" inputmode="numeric" data-k="ltg" data-kind="money" autocomplete="off"></div></div>
+    </div>
+    <div class="sec">Expanded investment, real estate &amp; retirement inputs</div>
+    <div class="fields">
+      <div class="f"><label for="i-reit">Ordinary REIT dividends</label><div class="withp"><input type="text" id="i-reit" data-k="reit" data-kind="money"></div></div>
+      <div class="f"><label for="i-reitpct">Eligible REIT dividends for §199A</label><div class="withp pc"><input type="text" id="i-reitpct" data-k="reitQualifiedPct" data-kind="pct"></div></div>
+      <div class="f"><label for="i-treasury">Treasury interest (CA-exempt)</label><div class="withp"><input type="text" id="i-treasury" data-k="treasury" data-kind="money"></div></div>
+      <div class="f"><label for="i-muniint">CA tax-exempt muni interest</label><div class="withp"><input type="text" id="i-muniint" data-k="muniInterest" data-kind="money"></div></div>
+      <div class="f"><label for="i-rentexp">Rental operating expenses (if not netted)</label><div class="withp"><input type="text" id="i-rentexp" data-k="rentExpenses" data-kind="money"></div></div>
+      <div class="f"><label for="i-rentdep">Rental depreciation (if not netted)</label><div class="withp"><input type="text" id="i-rentdep" data-k="rentDep" data-kind="money"></div></div>
+      <div class="f"><label for="i-iraw">Taxable IRA / 401(k) withdrawals</label><div class="withp"><input type="text" id="i-iraw" data-k="iraWithdraw" data-kind="money"></div></div>
+      <div class="f"><label for="i-roth">Roth conversions (taxable)</label><div class="withp"><input type="text" id="i-roth" data-k="rothConvert" data-kind="money"></div></div>
+      <div class="f"><label for="i-other">Other taxable ordinary income</label><div class="withp"><input type="text" id="i-other" data-k="otherIncome" data-kind="money"></div></div>
+      <div class="f"><label for="i-iraded">Deductible traditional IRA contribution</label><div class="withp"><input type="text" id="i-iraded" data-k="iraDed" data-kind="money"></div></div>
+      <div class="f"><label for="i-hsa">HSA above-the-line deduction (federal only; CA adds it back)</label><div class="withp"><input type="text" id="i-hsa" data-k="hsaDed" data-kind="money"></div></div>
+      <div class="f"><label for="i-niiexp">NIIT-eligible investment expenses</label><div class="withp"><input type="text" id="i-niiexp" data-k="niiExpenses" data-kind="money"></div></div>
+      <div class="f"><label for="i-niitadj">NIIT MAGI adjustment (+/-)</label><div class="withp"><input type="text" id="i-niitadj" data-k="niitMagiAdjust" data-kind="money"></div></div>
+      <div class="f"><label for="i-irmaaadj">IRMAA MAGI other adjustment (estimate only)</label><div class="withp"><input type="text" id="i-irmaaadj" data-k="irmaaAdjust" data-kind="money"></div></div>
+      <div class="f"><label for="i-caadj">CA taxable-income adjustment (+/-)</label><div class="withp"><input type="text" id="i-caadj" data-k="caAdjust" data-kind="money"></div></div>
+    </div>
+    <p class="small muted">Rental input is <b>net</b> rent. Only enter expenses/depreciation below if they are NOT already netted, or the deduction is counted twice. Enter REIT capital-gain distributions under long-term gains; return of capital is not taxed until basis is used up, so leave it out. REIT §199A is a simplified federal-only deduction that assumes the holding period is met. Adjustments can be entered with a minus sign.</p>
+    <label class="chk"><input type="checkbox" id="i-passive" data-k="passive"> Rental income is passive (counts toward the 3.8% NIIT)</label>
+    <div class="sec">Deductions (optional)</div>
+    <div class="fields">
+      <div class="f"><label for="i-k401">Pre-tax 401(k) contributions</label><div class="withp"><input type="text" id="i-k401" inputmode="numeric" data-k="k401" data-kind="money" autocomplete="off"></div></div>
+      <div class="f"><label for="i-dedFed">Federal deduction <span id="ph-fed" class="muted"></span></label><div class="withp"><input type="text" id="i-dedFed" inputmode="numeric" data-k="dedFed" data-kind="money" data-blank="1" autocomplete="off"></div></div>
+      <div class="f"><label for="i-dedCA">California deduction <span id="ph-ca" class="muted"></span></label><div class="withp"><input type="text" id="i-dedCA" inputmode="numeric" data-k="dedCA" data-kind="money" data-blank="1" autocomplete="off"></div></div>
+    </div>
+    <p class="small muted" style="margin-top:6px">Leave a deduction blank to use the standard deduction. California is treated as a resident, using <span id="ca-sched"></span>. Not modeled: capital losses and carryovers, passive-activity-loss limits, at-risk rules and real-estate-professional status, depreciation basis and sale recapture, credits (including CA exemption credits, which can phase out at high income), AMT, itemized deductions / SALT cap, IRA-deduction phase-outs, and payroll taxes other than Additional Medicare.</p>
+    <div class="warn" id="warn" role="status" aria-live="polite" hidden></div>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" id="btn-reset">Clear my numbers</button>
+    </div>
+  </section>
+
+  <section class="panel p-purple" aria-labelledby="h-snap" aria-live="polite">
+    <div class="ph purple" id="h-snap"><span class="n">★</span>Your tax snapshot <small id="snap-sub"></small></div>
+    <div class="kpis">
+      <div class="kpi hot"><div class="k">Modeled income taxes*</div><div class="v" id="k-total">–</div></div>
+      <div class="kpi"><div class="k">Share of gross income (average)</div><div class="v" id="k-eff">–</div></div>
+      <div class="kpi"><div class="k">Next $ of ordinary investment income</div><div class="v" id="k-marg">–</div></div>
+      <div class="kpi"><div class="k">Gross income</div><div class="v" id="k-gross">–</div></div>
+    </div>
+    <div class="tw"><table id="t-types" style="min-width:470px"></table></div>
+    <p class="small muted" style="margin-top:6px">* Modeled federal income tax + NIIT + Additional Medicare + California income tax. This is not a full household tax burden: it omits other payroll taxes, credits, AMT, property and sales taxes. The average share (tax ÷ gross income) differs from the next-dollar marginal rate.</p>
+    <div class="sec" style="color:var(--purple)">Where the tax goes</div>
+    <div class="splitbar" id="splitbar" role="img" aria-label="Tax split"></div>
+    <div class="legend" id="splitlegend"></div>
+    <div class="room" id="room"></div>
+  </section>
+</div>
+
+<section class="panel p-orange" aria-labelledby="h-as">
+  <div class="ph" id="h-as" style="color:var(--orange);background:var(--orange-bg)"><span class="n">!</span>Assumptions in force <small>(an educational planning model, not tax-return software)</small></div>
+  <ul class="bul assump" id="assump"></ul>
+</section>
+
+<details class="panel" id="bridge">
+  <summary>Tax bridge: from your income to the modeled total <small class="muted" style="text-transform:none;font-family:var(--f-body)">(tap to open)</small></summary>
+  <div class="tw" style="margin-top:8px"><table id="t-bridge" style="min-width:520px"></table></div>
+</details>
+
+<!-- ======== STACKING ======== -->
+<section class="panel p-blue" aria-labelledby="h-stack">
+  <div class="ph" id="h-stack"><span class="n">★</span>How your gains &amp; dividends stack <small>(this is what decides 0% / 15% / 20%)</small></div>
+  <div class="row cols-in" style="align-items:start">
+    <div style="min-width:0">
+      <div class="stack" id="stack" role="img" aria-label="Ordinary income fills the brackets, then gains and qualified dividends stack on top"></div>
+      <div class="axis" aria-hidden="true"><span>$0 taxable income</span><span id="axis-end"></span></div>
+    </div>
+    <div style="min-width:0">
+      <ul class="bul">
+        <li><b class="strong">Taxable income, not AGI.</b> The 0% / 15% / 20% breakpoints are compared with taxable income: AGI minus your deduction.</li>
+        <li><b class="strong">One shared schedule.</b> Long-term gains and qualified dividends are added together and use the same rates.</li>
+        <li><b class="strong">Ordinary income goes first.</b> Wages, interest, rent, short-term gains and non-qualified dividends fill the ordinary brackets. Gains and qualified dividends stack on top, and each dollar takes the rate of the spot where it lands.</li>
+        <li><b class="strong">California</b> has no break for gains or dividends: they are taxed at its ordinary rates.</li>
+      </ul>
+      <p id="stack-txt" style="margin-top:6px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======== CA MUNI EXAMPLE ======== -->
+<section class="panel p-purple" aria-labelledby="h-mx">
+  <div class="ph purple" id="h-mx"><span class="n">★</span>CA muni example <small>(full-dollar tax on your principal)</small></div>
+  <div class="fields" style="max-width:780px;margin-bottom:8px">
+    <div class="f"><label for="i-principal">Amount invested</label><div class="withp"><input type="text" id="i-principal" inputmode="numeric" data-k="principal" data-kind="money" autocomplete="off"></div></div>
+    <div class="f"><label for="i-yCMF">CA muni fund yield (CMF, 30-day SEC yield, 12/23/26)</label><div class="withp pc"><input type="text" id="i-yCMF" inputmode="decimal" data-k="yCMF" data-kind="pct" autocomplete="off"></div></div>
+    <div class="f"><label for="i-mex">Share of muni income exempt from federal and CA tax</label><div class="withp pc"><input type="text" id="i-mex" inputmode="decimal" data-k="muniExemptPct" data-kind="pct" autocomplete="off"></div></div>
+    <div class="f"><label for="i-rsh">Rental cash yield sheltered by depreciation</label><div class="withp pc"><input type="text" id="i-rsh" inputmode="decimal" data-k="rentShelterPct" data-kind="pct" autocomplete="off"></div></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="i-incl" data-k="alreadyIncluded"> This investment is already counted in my income above (remove it from the baseline before adding it back, so it is not double counted)</label>
+  <p class="small muted" style="margin:6px 0">Each investment below is taxed <b>alone</b>, as an addition on top of the income you entered. The tax is the full-dollar difference between two complete computations, not a rate times the yield. Amounts are annual, for the principal shown.</p>
+  <p id="mx-rate" style="margin-bottom:6px"></p>
+  <div class="tw"><table style="min-width:820px"><thead><tr><th class="l" style="text-align:left">Investment</th><th>Yield</th><th>Income / yr</th><th>Federal</th><th>CA</th><th>NIIT</th><th>Total tax</th><th>Tax ÷ income</th><th>You keep</th><th>After-tax yield</th></tr></thead><tbody id="mx-body"></tbody></table></div>
+  <div class="goal" style="border-color:var(--purple);background:var(--purple-bg);margin-top:8px" id="mx-keep"></div>
+  <ul class="bul" style="margin-top:8px">
+    <li>Qualifying CA muni interest is not taxed by California and is not investment income for the 3.8% NIIT. Check the exempt share with the issuer's tax information before assuming 100%.</li>
+    <li>The taxable-equivalent yield is solved numerically: the taxable bond yield whose after-tax income on your principal equals the muni's. It assumes comparable credit risk, which is rarely true.</li>
+    <li>Higher-yield taxable bonds usually carry more credit risk. Compare quality and duration, not just yield.</li>
+    <li>Fund capital-gain distributions are taxable, and some muni income can be AMT-exposed. Check the fund.</li>
+  </ul>
+</section>
+
+<!-- ======== REFERENCE PANELS ======== -->
+<div class="row cols-3">
+  <section class="panel">
+    <div class="ph"><span class="n">1</span>How U.S. income tax works</div>
+    <ul class="bul">
+      <li>Progressive tax system: only income above each breakpoint is taxed at the higher rate.</li>
+      <li>Different types of income are taxed at different rates.</li>
+      <li>Federal and state taxes are separate.</li>
+      <li>Location, filing status, deductions and investment type all matter.</li>
+    </ul>
+    <div class="goal"><b>Goal:</b> structure income and investments so you legally pay the lowest tax possible for your situation.</div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><span class="n">2</span><span><span class="yr"></span> federal brackets</span></div>
+    <div class="sub" id="fed-sub"></div>
+    <table id="t-fed"></table>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><span class="n">3</span><span><span class="yr"></span> California brackets</span></div>
+    <div class="sub" id="ca-sub"></div>
+    <table id="t-ca"></table>
+    <div class="hand red" style="text-align:center;margin-top:4px">+1.0% on taxable income over $1,000,000 (max CA rate 13.3%)</div>
+    <div class="small muted" id="ca-note" style="text-align:center"></div>
+  </section>
+</div>
+
+<div class="row cols-45">
+  <section class="panel">
+    <div class="ph"><span class="n">4</span><span>Other U.S. tax rates (<span class="yr"></span>)</span></div>
+    <div class="tw"><table id="t-other" style="min-width:380px"></table></div>
+  </section>
+
+  <section class="panel p-green">
+    <div class="ph green"><span class="n">5</span>Combined marginal rates <small>(edit the income levels)</small></div>
+    <div class="sub" id="p5-sub"></div>
+    <div class="tw"><table style="min-width:600px">
+      <thead><tr><th>Taxable income</th><th>Federal rate</th><th>CA rate</th><th>NIIT</th><th>Combined: interest &amp; other ordinary investment income (incl. NIIT)</th><th>Combined: LTCG &amp; qual. div. (incl. NIIT)</th></tr></thead>
+      <tbody id="p5-body"></tbody>
+    </table></div>
+    <p class="small muted" style="margin-top:4px"><b>Illustrative synthetic cases:</b> each level row treats the amount shown as taxable income for the selected filing status; it is not computed from your whole household (only the "You" row is). NIIT applies to <i>investment</i> income, not wages; Additional Medicare applies to Medicare wages, not investment income. Rates on the next dollar. NIIT applies when MAGI is above the threshold (taxable income plus the standard deduction is used for the level rows). California 13.3% = 12.3% bracket + 1% surcharge over $1M. When gains sit partly inside the federal 0% band, the first dollars carry only the CA rate.</p>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="h-6">
+  <div class="ph" id="h-6"><span class="n">6</span>Tax rates by investment type and income level <small>(illustrative next-dollar rates, CA resident: federal + CA + NIIT where it applies)</small></div>
+  <div class="tw"><table id="t-6" style="min-width:860px">
+    <thead>
+      <tr><th class="l" rowspan="2" style="text-align:left;min-width:170px">Investment type<br><span class="small">(taxable account)</span></th><th rowspan="2" style="min-width:210px">How it's taxed</th><th rowspan="2" style="min-width:74px;background:var(--hl)">You</th><th colspan="6">Synthetic taxable-income level (edit)</th></tr>
+      <tr id="p6-head"></tr>
+    </thead>
+    <tbody id="p6-body"></tbody>
+  </table></div>
+</section>
+
+<div class="row cols-789">
+  <section class="panel">
+    <div class="ph"><span class="n">7</span>Municipal bonds (munis)</div>
+    <ul class="bul">
+      <li>Interest is generally federal tax-free.</li>
+      <li>CA-issued munis are generally exempt from both federal AND CA tax.</li>
+      <li>Interest is still reported on your tax return.</li>
+      <li>Not all munis are tax-free (AMT / private-activity bonds can be taxable); fund capital-gain distributions are taxable.</li>
+    </ul>
+    <div style="border:2px solid var(--purple);border-radius:9px;padding:5px 8px;margin:6px 0;text-align:center">
+      <div class="red" style="font-family:var(--f-head);font-size:16px">TAX-EQUIVALENT YIELD</div>
+      <div class="blue" style="color:var(--blue);font-size:14.5px">Muni yield ÷ (1 – marginal tax rate)</div>
+    </div>
+    <div id="tey" style="margin-top:4px"></div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><span class="n">8</span>After-tax yields <small>(edit the yields; full-dollar method)</small></div>
+    <div class="sub" id="p8-sub"></div>
+    <div class="tw"><table style="min-width:520px">
+      <thead><tr><th class="l" style="text-align:left">Investment</th><th>Gross yield</th><th>Next-$ rate <span class="small">(educational)</span></th><th>Full-amount rate <span class="small">(tax ÷ income)</span></th><th>After-tax yield</th></tr></thead>
+      <tbody>
+        <tr data-r="muni"><td class="l">CA muni bond / ETF</td><td><div class="withp pc"><input type="text" class="cellin pc" inputmode="decimal" data-k="yMuni" data-kind="pct" aria-label="CA muni gross yield"></div></td><td class="o-mrate"></td><td class="o-rate"></td><td class="o-at"></td></tr>
+        <tr data-r="tsy"><td class="l">U.S. Treasury</td><td><div class="withp pc"><input type="text" class="cellin pc" inputmode="decimal" data-k="yTsy" data-kind="pct" aria-label="Treasury gross yield"></div></td><td class="o-mrate"></td><td class="o-rate"></td><td class="o-at"></td></tr>
+        <tr data-r="corp"><td class="l">Corporate bond (IG)</td><td><div class="withp pc"><input type="text" class="cellin pc" inputmode="decimal" data-k="yCorp" data-kind="pct" aria-label="Corporate bond gross yield"></div></td><td class="o-mrate"></td><td class="o-rate"></td><td class="o-at"></td></tr>
+        <tr data-r="div"><td class="l">Dividend stock (qualified)</td><td><div class="withp pc"><input type="text" class="cellin pc" inputmode="decimal" data-k="yDiv" data-kind="pct" aria-label="Dividend stock yield"></div></td><td class="o-mrate"></td><td class="o-rate"></td><td class="o-at"></td></tr>
+        <tr data-r="reit"><td class="l">REIT (ordinary dividend)</td><td><div class="withp pc"><input type="text" class="cellin pc" inputmode="decimal" data-k="yReit" data-kind="pct" aria-label="REIT gross yield"></div></td><td class="o-mrate"></td><td class="o-rate"></td><td class="o-at"></td></tr>
+        <tr data-r="rent"><td class="l">Rental cash yield (net of operating costs)</td><td><div class="withp pc"><input type="text" class="cellin pc" inputmode="decimal" data-k="yRent" data-kind="pct" aria-label="Rental gross yield"></div></td><td class="o-mrate"></td><td class="o-rate"></td><td class="o-at"></td></tr>
+      </tbody>
+    </table></div>
+    <div class="small" style="color:var(--blue);margin-top:4px">Each row is the principal from the CA muni panel at the yield shown, taxed alone on top of your income. <b>Next-$ rate</b> is the local rate on your next $100 (educational). <b>Full-amount rate</b> is the real tax on the whole annual return divided by that return, which can be higher when the return crosses a bracket, the 20% gains rate, the NIIT threshold or the CA $1M surcharge. The after-tax column uses the full-amount method. * Treasury: federal tax only (no CA tax), plus NIIT if over the threshold. † Qualified dividends carry California's ordinary rate too, since CA gives no dividend break. Yields are illustrative; the best after-tax row is shaded.</div>
+  </section>
+
+  <section class="panel wide">
+    <div class="ph"><span class="n">9</span>3 CA muni options <small>(reference only)</small></div>
+    <div class="sub">Yields and fees change. Each figure shows its type and as-of date; check the issuer before acting.</div>
+    <div class="tw"><table style="min-width:480px">
+      <thead><tr><th>Ticker</th><th class="l" style="text-align:left">Description</th><th>Yield (type, as of)</th><th>Expense ratio</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="ticker">CMF</td><td class="l"><b class="strong">iShares CA Muni Bond ETF</b><br><span class="small">Index fund, mostly investment-grade</span></td><td>3.76%<br><span class="small">30-day SEC yield, 12/23/26</span></td><td>0.08%</td><td class="small">Per the <a href="https://www.ishares.com/us/products/239731/ishares-california-muni-bond-etf" target="_blank" rel="noopener">iShares fund page</a>, checked 12/26/26</td></tr>
+        <tr><td class="ticker">CATF</td><td class="l"><b class="strong">American Century CA Muni Bond ETF</b><br><span class="small">Active; 13.2% non-rated and 1.5% below investment grade</span></td><td>4.19%<br><span class="small">30-day SEC yield, fact sheet dated 9/30/26</span></td><td>0.25%<br><span class="small">gross</span></td><td class="small">Per the issuer's <a href="https://res.americancentury.com/docs/california-municipal-bond-etf-catf-fact-sheet.pdf" target="_blank" rel="noopener">fact sheet</a> (AMT and taxable share not stated)</td></tr>
+        <tr><td class="ticker">PCTTX</td><td class="l"><b class="strong">PIMCO CA Muni Bond Fund (Class A)</b><br><span class="small">Mutual fund; may hold Treasuries / derivatives</span></td><td>Not entered<br><span class="small">see PIMCO fund page</span></td><td>0.81%</td><td class="small">Unverified: expense ratio not re-checked; sales charge may apply</td></tr>
+      </tbody>
+    </table></div>
+    <div class="small" style="color:var(--blue);margin-top:4px">A <b>30-day SEC yield</b> is a standardized trailing estimate, not a promised return. It differs from a <b>distribution yield</b> (what was paid), a bond's <b>yield to maturity</b> and its <b>yield to worst</b>, so do not treat them as interchangeable. All three funds focus on California municipals, but none is guaranteed 100% exempt: AMT / private-activity exposure and taxable distributions (capital gains, market discount) vary by year. Use the issuer's annual tax-exempt allocation to set the exempt share in the CA muni panel.</div>
+  </section>
+</div>
+
+<div class="row cols-2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
+  <section class="panel">
+    <div class="ph"><span class="n">10</span>How to buy munis (Vanguard / brokerage)</div>
+    <div class="steps">
+      <div class="step" style="border-color:#3aa757"><b style="background:#3aa757">1</b><br>Open brokerage account (e.g., Vanguard)</div>
+      <div class="step" style="border-color:#3b7be0"><b style="background:#3b7be0">2</b><br>Search "Municipal Bonds" or a CA muni ETF</div>
+      <div class="step" style="border-color:#e8892b"><b style="background:#e8892b;">3</b><br>Choose CA-issued + investment grade</div>
+      <div class="step" style="border-color:#c9a517"><b style="background:#a88a0f">4</b><br>Compare yield to worst (YTW)</div>
+      <div class="step" style="border-color:#3aa757"><b style="background:#3aa757">5</b><br>Check credit rating, maturity, and call date</div>
+      <div class="step" style="border-color:#8a4fc7"><b style="background:#8a4fc7">6</b><br>Buy an individual bond or CA muni ETF</div>
+      <div class="step" style="border-color:#3b7be0"><b style="background:#3b7be0">7</b><br>Receive interest (semiannual or monthly)</div>
+    </div>
+    <ul class="bul" style="margin-top:10px">
+      <li><b class="strong">Compare after-tax yield</b> (panel 8) <b class="strong">and fees</b> (panel 9) before buying a fund or bond.</li>
+      <li>Individual bonds can be <b class="strong">called early</b> and may be harder to sell than ETFs. Check call dates and liquidity.</li>
+      <li>Single-state funds concentrate risk in one state's credit. Mix in other holdings and mind AMT exposure.</li>
+    </ul>
+  </section>
+
+  <section class="panel p-green">
+    <div class="ph green"><span class="n">11</span>Key takeaways</div>
+    <ul class="ck">
+      <li>Only the dollars above each breakpoint are taxed at the higher rate.</li>
+      <li>Different investments have different tax rates.</li>
+      <li><b class="strong">California taxes capital gains &amp; dividends as ordinary income</b>, with no federal-style break.</li>
+      <li>CA munis can provide valuable tax-free income for high-income CA residents.</li>
+      <li>Compare AFTER-TAX yields, not headline yields.</li>
+      <li>Consider Treasuries (no CA tax), munis, and asset location across 401(k), IRA and brokerage.</li>
+      <li>Work with a tax professional for your specific situation.</li>
+    </ul>
+  </section>
+</div>
+
+<p class="foot"><span id="foot-src"></span> Marginal rates are found by adding a small amount of each income type and measuring the change in total tax, so bracket edges, NIIT and stacking are all included. Fund yields and fees are illustrative historical snapshots, not live. Excludes ordinary payroll taxes, tax credits, capital loss carryovers, AMT, passive-loss rules, real-estate recapture (panel 6 shows it only as an illustrative rate, not in your totals), tax-exempt fund allocation, detailed QBI limits, SALT phaseouts, and special capital-gain categories. Educational planning only, not tax-return software.</p>
+
+<section class="panel p-orange"><div class="ph">Model boundaries &amp; sources</div><p><span id="src-yr"></span> REIT deduction: <a href="https://www.irs.gov/newsroom/qualified-business-income-deduction" target="_blank" rel="noopener">IRS §199A</a>. NIIT: <a href="https://www.irs.gov/individuals/net-investment-income-tax" target="_blank" rel="noopener">IRS NIIT</a>. Additional Medicare: <a href="https://www.irs.gov/taxtopics/tc560" target="_blank" rel="noopener">IRS Topic 560</a>. CATF figures: <a href="https://res.americancentury.com/docs/california-municipal-bond-etf-catf-fact-sheet.pdf" target="_blank" rel="noopener">American Century fact sheet (9/30/26)</a>. Rules last checked <span id="src-chk"></span>. This dashboard is a scenario calculator: it does not establish the deductibility of entered amounts or calculate a complete tax return. Fund yields must be verified with the issuer before investing.</p></section></main>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- tax tables by year ----------
+   Federal: IRS inflation-adjustment revenue procedures (2026: Rev. Proc. 2025-32; 2027: Rev. Proc. 2026-35, issued Nov. 5, 2026).
+   California: 2026 = FTB 2026 tax rate schedules (3.4% indexing). 2027 = a PROJECTION, because FTB has not published it: the 2026 schedule,
+   optionally raised by the user's indexing assumption (S.caIdx). To add a year, add one entry to YEARS. */
+var CA26={
+  mfj:{ca:[[0,.01],[22912,.02],[54314,.04],[85722,.06],[118996,.08],[150394,.093],[768218,.103],[921854,.113],[1536426,.123]],caStd:11800},
+  single:{ca:[[0,.01],[11456,.02],[27157,.04],[42861,.06],[59498,.08],[75197,.093],[384109,.103],[460927,.113],[768213,.123]],caStd:5900},
+  hoh:{ca:[[0,.01],[22927,.02],[54316,.04],[70018,.06],[86654,.08],[102356,.093],[522385,.103],[626864,.113],[1044771,.123]],caStd:11800}};
+function mkSt(name,fed,std,ltZ,ltF,niit,caKey){return{name:name,fed:fed,std:std,ltZ:ltZ,ltF:ltF,niit:niit,medi:niit,ca:CA26[caKey].ca,caStd:CA26[caKey].caStd};}
+var NAMES={mfj:'Married filing jointly',single:'Single',hoh:'Head of household'};
+var YEARS={
+  2026:{caProjected:false,
+    amt:{mfj:140200,unm:90100},checked:'2026-12-26',
+    fedChip:'Federal 2026: final',caChip:'California 2026: published',
+    note:'Federal figures are from IRS Rev. Proc. 2025-32. California brackets are from FTB’s published 2026 tax rate schedules; the California standard deduction is from FTB’s October 2026 Tax News.',
+    caSched:'the published 2026 indexed schedule',
+    caShort:function(){return'FTB 2026 tax rate schedules (3.4% indexing)';},
+    assump:function(){return'federal 2026 (IRS Rev. Proc. 2025-32); California 2026 brackets per FTB’s published tax rate schedules; standard deduction per FTB’s October 2026 Tax News.';},
+    foot:function(){return'Federal 2026 figures from IRS Rev. Proc. 2025-32. California 2026 brackets from the Franchise Tax Board’s 2026 tax rate schedules; standard deduction from its October 2026 Tax News.';},
+    src:'2026 CA brackets: <a href="https://www.ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf" target="_blank" rel="noopener">FTB 2026 tax rate schedules</a>. 2026 CA standard deduction: <a href="https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html" target="_blank" rel="noopener">FTB Tax News, October 2026</a>. Federal brackets: <a href="https://www.irs.gov/irb/2025-45_IRB" target="_blank" rel="noopener">IRS Rev. Proc. 2025-32</a>.',
+    tax:{
+      mfj:mkSt(NAMES.mfj,[[0,.10],[24800,.12],[100800,.22],[211400,.24],[403550,.32],[512450,.35],[768700,.37]],32200,98900,613700,250000,'mfj'),
+      single:mkSt(NAMES.single,[[0,.10],[12400,.12],[50400,.22],[105700,.24],[201775,.32],[256225,.35],[640600,.37]],16100,49450,545500,200000,'single'),
+      hoh:mkSt(NAMES.hoh,[[0,.10],[17700,.12],[67450,.22],[105700,.24],[201750,.32],[256200,.35],[640600,.37]],24150,66200,579600,200000,'hoh')}},
+  2027:{caProjected:true,
+    amt:{mfj:144700,unm:93000},checked:'2026-12-26',
+    fedChip:'Federal 2027: final',caChip:'California 2027: projected',
+    note:'Federal figures are from IRS Rev. Proc. 2026-35 (issued Nov. 5, 2026). California has not published 2027 figures, so this uses the 2026 schedule and standard deduction (the same amounts California’s 2027 payroll withholding tables use), raised by the indexing assumption at right. FTB announces the real 2027 indexing during 2027.',
+    caSched:'a projected 2027 schedule (the 2026 schedule plus your indexing assumption)',
+    caShort:function(g){return'Projected: the 2026 schedule '+(g?'raised '+g+'%':'held flat')+'. FTB has not published 2027 figures.';},
+    assump:function(g){return'federal 2027 (IRS Rev. Proc. 2026-35); California 2027 is a projection: the 2026 schedule and standard deduction '+(g?'raised '+g+'%':'held flat')+', because FTB has not published 2027 figures.';},
+    foot:function(g){return'Federal 2027 figures from IRS Rev. Proc. 2026-35. California 2027 figures are a projection (the 2026 schedule '+(g?'raised '+g+'%':'held flat')+'); confirm against the Franchise Tax Board’s 2027 schedules once they are published.';},
+    src:'2027 CA brackets and deductions (projected from the 2026 schedule): <a href="https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/" target="_blank" rel="noopener">FTB tax news</a>; <a href="https://edd.ca.gov/siteassets/files/pdf_pub_ctr/27methb.pdf" target="_blank" rel="noopener">EDD 2027 withholding schedules</a>. Federal brackets: <a href="https://www.irs.gov/irb/2026-48_irb" target="_blank" rel="noopener">IRS Rev. Proc. 2026-35</a>.',
+    tax:{
+      mfj:mkSt(NAMES.mfj,[[0,.10],[25600,.12],[104050,.22],[218250,.24],[416650,.32],[529100,.35],[793650,.37]],33200,102100,633600,250000,'mfj'),
+      single:mkSt(NAMES.single,[[0,.10],[12800,.12],[52025,.22],[109125,.24],[208325,.32],[264550,.35],[661375,.37]],16600,51050,563200,200000,'single'),
+      hoh:mkSt(NAMES.hoh,[[0,.10],[18250,.12],[69650,.22],[109100,.24],[208300,.32],[264550,.35],[661350,.37]],24925,68350,598400,200000,'hoh')}}
+};
+var DEFAULT_YEAR=2026;
+var _tc={};
+/* Tables for a year. For a projected year the CA brackets and standard deduction are scaled by g percent (clamped to -5..15). */
+function tableFor(y,g){
+  y=YEARS[y]?+y:DEFAULT_YEAR;
+  var Y=YEARS[y];g=(Y.caProjected&&isFinite(+g))?Math.min(15,Math.max(-5,+g)):0;
+  var key=y+'|'+g;if(_tc[key])return _tc[key];
+  var f=1+g/100,out={};
+  Object.keys(Y.tax).forEach(function(k){
+    var t=Y.tax[k],c={};Object.keys(t).forEach(function(p){c[p]=t[p];});
+    if(g){c.ca=t.ca.map(function(b,i){return[i?Math.round(b[0]*f):0,b[1]];});c.caStd=Math.round(t.caStd*f);}
+    out[k]=c;});
+  return(_tc[key]=out);
+}
+var DEFAULTS={year:2026,caIdx:0,status:'mfj',salary:0,rsu:0,spouseWages:0,muniExemptPct:100,rentShelterPct:0,alreadyIncluded:false,qd:0,ond:0,reit:0,reitQualifiedPct:100,rental:0,rentExpenses:0,rentDep:0,interest:0,treasury:0,muniInterest:0,stg:0,ltg:0,iraWithdraw:0,rothConvert:0,otherIncome:0,k401:0,iraDed:0,hsaDed:0,niiExpenses:0,niitMagiAdjust:0,irmaaAdjust:0,caAdjust:0,dedFed:'',dedCA:'',passive:true,
+  principal:200000,yCMF:3.76,yMuni:3.5,yTsy:4.2,yCorp:5.0,yDiv:3.0,yReit:4.0,yRent:4.0,
+  lvl:[100000,200000,300000,400000,500000,750000,1000000,2000000],lvl6:[100000,200000,300000,400000,500000,1000000]};
+var S=JSON.parse(JSON.stringify(DEFAULTS));
+var KEY='incomeTaxForDummies.v1';
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);
+  Object.keys(DEFAULTS).forEach(function(k){if(o&&o[k]!==undefined&&(typeof o[k]===typeof DEFAULTS[k]||((k==='dedFed'||k==='dedCA')&&typeof o[k]==='number'))){S[k]=o[k];}});
+  if(!YEARS[S.year])S.year=DEFAULT_YEAR;
+  if(!isFinite(S.caIdx))S.caIdx=0;
+  if(!tableFor(S.year,0)[S.status])S.status='mfj';
+  if(!Array.isArray(S.lvl)||S.lvl.length!==8)S.lvl=DEFAULTS.lvl.slice();
+  if(!Array.isArray(S.lvl6)||S.lvl6.length!==6)S.lvl6=DEFAULTS.lvl6.slice();
+  if(S.dedFed===0)S.dedFed='';if(S.dedCA===0)S.dedCA='';
+}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* the filing-status table for one set of inputs (inp.year / inp.caIdx default to the current selection) */
+function taxOf(inp){return tableFor(inp.year===undefined?S.year:inp.year,inp.caIdx===undefined?S.caIdx:inp.caIdx)[inp.status];}
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id);}
+function usd(n){var r=Math.round(Math.abs(n));return(n<0&&r!==0?'−':'')+'$'+r.toLocaleString('en-US');}
+function sgn(n){var r=Math.round(Math.abs(n));return(n<0?'−':'+')+'$'+r.toLocaleString('en-US');}
+function pc(x){return(Math.round(x*1000)/10).toFixed(1)+'%';}
+function pc0(x){var v=Math.round(x*1000)/10;return(v%1===0?v.toFixed(0):v.toFixed(1))+'%';}
+function parseNum(s){var raw=String(s).trim();var v=parseFloat(raw.replace(/[^0-9.]/g,''));return isFinite(v)?(raw.startsWith('-')?-v:v):0;}
+function fmtInput(v,kind){if(v===''||v===null||v===undefined)return'';return kind==='pct'?String(v):Math.round(v).toLocaleString('en-US');}
+
+/* ---------- tax engine ---------- */
+function bracketTax(tbl,x){var t=0;for(var i=0;i<tbl.length;i++){var lo=tbl[i][0],hi=tbl[i+1]?tbl[i+1][0]:Infinity;if(x>lo)t+=(Math.min(x,hi)-lo)*tbl[i][1];}return t;}
+function rateAt(tbl,x){var r=tbl[0][1];for(var i=0;i<tbl.length;i++){if(x>tbl[i][0])r=tbl[i][1];}return r;}
+function seg(a,b,lo,hi){return Math.max(0,Math.min(b,hi)-Math.max(a,lo));}
+function caRateAt(st,x){return rateAt(st.ca,x)+(x>1e6?.01:0);}
+
+function compute(inp,opts){
+  opts=opts||{};
+  var st=taxOf(inp);
+  var wages=inp.salary+inp.rsu+(inp.spouseWages||0);
+  var rentalNet=inp.rental-(inp.rentExpenses||0)-(inp.rentDep||0);
+   // rental is the legacy net field; optional expenses and depreciation further reduce taxable rent
+   var gross=wages+inp.qd+inp.ond+(inp.reit||0)+rentalNet+inp.interest+(inp.treasury||0)+inp.stg+inp.ltg+(inp.iraWithdraw||0)+(inp.rothConvert||0)+(inp.otherIncome||0);
+  var agi=Math.max(0,gross-inp.k401-(inp.iraDed||0)-(inp.hsaDed||0));
+  var dedFed=(inp.dedFed===''||inp.dedFed===null)?st.std:inp.dedFed;
+  var dedCA=(inp.dedCA===''||inp.dedCA===null)?st.caStd:inp.dedCA;
+  var beforeQbi=Math.max(0,agi-dedFed);
+   var reitPct=Math.min(100,Math.max(0,inp.reitQualifiedPct===undefined?100:(+inp.reitQualifiedPct||0)));
+   var eligibleReit=(inp.reit||0)*reitPct/100;
+   var qbiDed=Math.min(.20*Math.max(0,eligibleReit),.20*Math.max(0,beforeQbi-inp.qd-inp.ltg));
+   var taxable=Math.max(0,beforeQbi-qbiDed);
+  var pref=Math.min(inp.qd+inp.ltg,taxable);
+  var ord=taxable-pref;
+  var taxOrd=bracketTax(st.fed,ord);
+  var top=ord+pref;
+  var z=seg(ord,top,0,st.ltZ),f=seg(ord,top,st.ltZ,st.ltF),t=seg(ord,top,st.ltF,Infinity);
+  var taxPref=.15*f+.20*t;
+  var nii=Math.max(0,inp.qd+inp.ond+(inp.reit||0)+inp.interest+(inp.treasury||0)+(inp.passive?rentalNet:0)+inp.stg+inp.ltg-(inp.niiExpenses||0));
+  var niit=.038*Math.min(nii,Math.max(0,agi+(inp.niitMagiAdjust||0)-st.niit));
+  var med=.009*Math.max(0,wages-st.medi);
+  var caTaxable=Math.max(0,agi+(inp.hsaDed||0)-dedCA-(inp.treasury||0)+(inp.caAdjust||0)); // CA does not conform to the HSA deduction: add it back
+  var taxCA=opts.noCA?0:bracketTax(st.ca,caTaxable)+.01*Math.max(0,caTaxable-1e6);
+  var fed=taxOrd+taxPref;
+  return{st:st,wages:wages,gross:gross,agi:agi,dedFed:dedFed,dedCA:dedCA,taxable:taxable,pref:pref,ord:ord,top:top,
+    z:z,f:f,t:t,taxOrd:taxOrd,taxPref:taxPref,fed:fed,nii:nii,niit:niit,med:med,caTaxable:caTaxable,ca:taxCA,
+    qbiDed:qbiDed,rentalNet:rentalNet,niitMagi:agi+(inp.niitMagiAdjust||0),irmaaMagi:agi+(inp.muniInterest||0)+(inp.irmaaAdjust||0),total:fed+niit+med+taxCA};
+}
+function marg(field,opts){
+  var d=100,a=compute(S,opts),b=compute(Object.assign({},S,(function(){var o={};o[field]=(+S[field]||0)+d;return o;})()),opts);
+  return{fed:(b.fed-a.fed)/d,ca:(b.ca-a.ca)/d,niit:(b.niit-a.niit)/d,med:(b.med-a.med)/d,total:(b.total-a.total)/d};
+}
+/* Full-dollar incremental tax: difference between two COMPLETE computations (base vs base + changes).
+   changes = {field: dollars to add}. Components are shown separately; nothing is a rate x amount shortcut. */
+function incrementalTax(base,changes,opts){
+  var chg=Object.assign({},base);
+  Object.keys(changes).forEach(function(k){chg[k]=(+base[k]||0)+changes[k];});
+  var a=compute(base,opts),b=compute(chg,opts);
+  return{fed:b.fed-a.fed,ca:b.ca-a.ca,niit:b.niit-a.niit,med:b.med-a.med,total:b.total-a.total};
+}
+function pct01(x,dflt){var v=(x===undefined||x===null||x==='')?dflt:+x;if(!isFinite(v))v=dflt;return Math.min(100,Math.max(0,v));}
+/* One hypothetical investment of P dollars at yPct. Taxed as an ADDITION above baseline income (or, if
+   S.alreadyIncluded, removed from the baseline first and added back, so it is not double counted). */
+function investmentResult(kind,P,yPct,opts){
+  opts=opts||{};
+  P=Math.max(0,isFinite(+P)?+P:0);yPct=Math.max(0,isFinite(+yPct)?+yPct:0);
+  var income=P*yPct/100,field,amt;
+  var ex=pct01(S.muniExemptPct,100),sh=pct01(S.rentShelterPct,0);
+  switch(kind){
+    case'muni':field='interest';amt=income*(1-ex/100);break;     // only the non-exempt share is taxed (as ordinary interest)
+    case'tsy':field='treasury';amt=income;break;
+    case'corp':field='interest';amt=income;break;
+    case'div':field='qd';amt=income;break;
+    case'reit':field='reit';amt=income;break;
+    case'rent':field='rental';amt=income*(1-sh/100);break;       // taxable profit = cash yield less depreciation/expense shelter
+    default:throw new Error('unknown kind '+kind);}
+  var base=Object.assign({},S);
+  if(S.alreadyIncluded&&!opts.forceNew)base[field]=Math.max(0,(+S[field]||0)-amt);
+  var ch={};ch[field]=amt;
+  var d=incrementalTax(base,ch);
+  return{income:income,taxable:amt,fed:d.fed,ca:d.ca,niit:d.niit,med:d.med,tax:d.total,keep:income-d.total,
+    aty:P>0?(income-d.total)/P*100:0,eff:income>0?d.total/income:0};
+}
+/* Bounded bisection: smallest yield (percent, 0..100) whose after-tax income reaches `target` for a monotone fn(yPct)->keep. */
+function solveYield(fn,target){
+  var lo=0,hi=100;
+  if(fn(hi)<target)return null;
+  for(var i=0;i<100&&hi-lo>1e-9;i++){var mid=(lo+hi)/2;if(fn(mid)<target)lo=mid;else hi=mid;}
+  return(lo+hi)/2;
+}
+function taxEquivYield(P,keepTarget){
+  if(!(P>0))return null;
+  return solveYield(function(y){return investmentResult('corp',P,y,{forceNew:true}).keep;},keepTarget);
+}
+function breakevenMuniYield(P,keepTarget){
+  if(!(P>0))return null;
+  return solveYield(function(y){return investmentResult('muni',P,y,{forceNew:true}).keep;},keepTarget);
+}
+function validate(){
+  var w=[],n=function(k){return+S[k]||0;};
+  if(n('principal')<0)w.push('Amount invested is negative; it is treated as $0.');
+  [['yCMF','CA muni fund yield'],['yMuni','CA muni yield'],['yTsy','Treasury yield'],['yCorp','Corporate yield'],['yDiv','Dividend yield'],['yReit','REIT yield'],['yRent','Rental yield']].forEach(function(p){
+    if(n(p[0])<0)w.push(p[1]+' is negative; it is treated as 0%.');
+    else if(n(p[0])>25)w.push(p[1]+' is above 25%. Check it is a percent, not a decimal.');});
+  var rp=n('reitQualifiedPct');if(rp<0||rp>100)w.push('REIT §199A eligibility must be 0–100%; the model clamps it to '+Math.min(100,Math.max(0,rp))+'%.');
+  [['muniExemptPct','CA muni exempt share'],['rentShelterPct','Rental depreciation shelter']].forEach(function(p){var v=n(p[0]);if(v<0||v>100)w.push(p[1]+' must be 0–100%; it is clamped.');});
+  [['salary','Salary'],['rsu','RSUs'],['spouseWages','Spouse / other wages'],['qd','Qualified dividends'],['ond','Other dividends'],['reit','REIT dividends'],['interest','Interest'],['treasury','Treasury interest'],['stg','Short-term gains'],['ltg','Long-term gains'],['iraWithdraw','IRA withdrawals'],['rothConvert','Roth conversions'],['k401','401(k) deferrals'],['iraDed','IRA deduction'],['hsaDed','HSA deduction'],['rentExpenses','Rental expenses'],['rentDep','Rental depreciation']].forEach(function(p){
+    if(n(p[0])<0)w.push(p[1]+' is negative. Losses are not modeled (loss limits, carryovers); the result may be wrong.');});
+  if(S.dedFed!==''&&n('dedFed')<0)w.push('Federal deduction is negative.');
+  if(S.dedCA!==''&&n('dedCA')<0)w.push('California deduction is negative.');
+  if(n('k401')>0||n('iraDed')>0||n('hsaDed')>0)w.push('401(k), IRA and HSA amounts are not checked against '+S.year+' limits or eligibility (workplace-plan coverage and income phase-outs for IRA deductions, HSA-qualifying coverage, catch-up rules). Confirm in the current IRS publications.');
+  if(YEARS[S.year]&&YEARS[S.year].caProjected&&(n('caIdx')<-5||n('caIdx')>15))w.push('Assumed CA indexing is limited to -5% to 15%; it is clamped.');
+  if(S.status==='mfj'&&n('spouseWages')===0)w.push('Joint filers: Additional Medicare Tax uses combined Medicare wages. Enter your spouse\'s wages above, or the model understates it if they have wages.');
+  return w;
+}
+function levelRates(T,st){
+  var fed=rateAt(st.fed,T),ca=caRateAt(st,T);
+  var niit=(T+st.std)>st.niit?.038:0, med=(T+st.std)>st.medi?.009:0;
+  var ltFed=T<=st.ltZ?0:(T<=st.ltF?.15:.20);
+  return{fed:fed,ca:ca,niit:niit,ord:fed+ca+niit,lt:ltFed+ca+niit,ltFed:ltFed,tsy:fed+niit,
+    rec:Math.min(fed,.25)+ca+niit,opt:fed+ca+med};
+}
+
+/* ---------- static builders ---------- */
+function bracketRows(tbl,x){
+  return tbl.map(function(b,i){
+    var lo=b[0],hi=tbl[i+1]?tbl[i+1][0]:null;
+    var lab=hi===null?'Over '+usd(lo):usd(i?lo+1:0)+' – '+usd(hi);
+    var on=hi===null?x>lo:((x>lo||i===0)&&x<=hi);
+    return'<tr'+(on?' class="on"':'')+'><td>'+lab+'</td><td class="strong">'+pc0(b[1])+(on?' ◀ you':'')+'</td></tr>';
+  }).join('');
+}
+function buildInputs(){
+  var els=document.querySelectorAll('[data-k]');
+  for(var i=0;i<els.length;i++){(function(el){
+    var k=el.getAttribute('data-k'),kind=el.getAttribute('data-kind');
+    if(el.type==='checkbox'){el.checked=!!S[k];el.addEventListener('change',function(){S[k]=el.checked;save();update();});return;}
+    el.value=fmtInput(S[k],kind);
+    el.addEventListener('input',function(){
+      var raw=el.value.trim();
+      if(el.getAttribute('data-blank')&&raw===''){S[k]='';}
+      else{S[k]=parseNum(raw);}
+      save();update();
+    });
+    el.addEventListener('blur',function(){el.value=fmtInput(S[k],kind);});
+    el.addEventListener('focus',function(){try{el.select();}catch(e){}});
+  })(els[i]);}
+  var yh='';Object.keys(YEARS).forEach(function(y){yh+='<label><input type="radio" name="year" value="'+y+'"><span>'+y+'</span></label>';});
+  $('yr-seg').innerHTML=yh;
+  var yr=document.querySelectorAll('input[name=year]');
+  for(var k=0;k<yr.length;k++){(function(r){r.checked=(+r.value===S.year);r.addEventListener('change',function(){if(r.checked){S.year=+r.value;save();update();}});})(yr[k]);}
+  var rs=document.querySelectorAll('input[name=status]');
+  for(var j=0;j<rs.length;j++){(function(r){r.checked=(r.value===S.status);r.addEventListener('change',function(){if(r.checked){S.status=r.value;save();update();}});})(rs[j]);}
+  // panel 5 level rows (inputs built once)
+  var h='';for(var n=0;n<8;n++){h+='<tr id="p5r'+n+'"><td><div class="withp"><input type="text" class="cellin" inputmode="numeric" data-lvl="'+n+'" aria-label="Taxable income level '+(n+1)+'"></div></td><td class="o-fed"></td><td class="o-ca"></td><td class="o-niit"></td><td class="o-ord strong"></td><td class="o-lt strong"></td></tr>';}
+  $('p5-body').innerHTML='<tr id="p5you" class="on"><td>You: <span id="p5you-t"></span></td><td class="o-fed"></td><td class="o-ca"></td><td class="o-niit"></td><td class="o-ord strong"></td><td class="o-lt strong"></td></tr>'+h;
+  var lv=document.querySelectorAll('[data-lvl]');
+  for(var a=0;a<lv.length;a++){(function(el){var idx=+el.getAttribute('data-lvl');el.value=fmtInput(S.lvl[idx],'money');
+    el.addEventListener('input',function(){S.lvl[idx]=parseNum(el.value);save();update();});
+    el.addEventListener('blur',function(){el.value=fmtInput(S.lvl[idx],'money');});
+    el.addEventListener('focus',function(){try{el.select();}catch(e){}});})(lv[a]);}
+  // panel 6 header inputs
+  var hh='';for(var m=0;m<6;m++){hh+='<th style="min-width:118px"><div class="withp"><input type="text" class="cellin" inputmode="numeric" data-lvl6="'+m+'" aria-label="Panel 6 income level '+(m+1)+'"></div></th>';}
+  $('p6-head').innerHTML=hh;
+  var l6=document.querySelectorAll('[data-lvl6]');
+  for(var b=0;b<l6.length;b++){(function(el){var idx=+el.getAttribute('data-lvl6');el.value=fmtInput(S.lvl6[idx],'money');
+    el.addEventListener('input',function(){S.lvl6[idx]=parseNum(el.value);save();update();});
+    el.addEventListener('blur',function(){el.value=fmtInput(S.lvl6[idx],'money');});
+    el.addEventListener('focus',function(){try{el.select();}catch(e){}});})(l6[b]);}
+  $('btn-reset').addEventListener('click',function(){var y=S.year,g=S.caIdx;S=JSON.parse(JSON.stringify(DEFAULTS));S.year=y;S.caIdx=g;save();syncInputs();update();});
+}
+function syncInputs(){
+  var els=document.querySelectorAll('[data-k]');
+  for(var i=0;i<els.length;i++){var el=els[i],k=el.getAttribute('data-k');
+    if(el.type==='checkbox')el.checked=!!S[k];else el.value=fmtInput(S[k],el.getAttribute('data-kind'));}
+  var rs=document.querySelectorAll('input[name=status]');for(var j=0;j<rs.length;j++)rs[j].checked=(rs[j].value===S.status);
+  var yrs=document.querySelectorAll('input[name=year]');for(var q=0;q<yrs.length;q++)yrs[q].checked=(+yrs[q].value===S.year);
+  document.querySelectorAll('[data-lvl]').forEach(function(el){el.value=fmtInput(S.lvl[+el.getAttribute('data-lvl')],'money');});
+  document.querySelectorAll('[data-lvl6]').forEach(function(el){el.value=fmtInput(S.lvl6[+el.getAttribute('data-lvl6')],'money');});
+}
+
+/* ---------- render ---------- */
+var TYPES=[['salary','Salary &amp; bonus','Wages'],['rsu','RSUs (value at vest)','Wages'],['spouseWages','Spouse / other Medicare wages','Wages'],['qd','Qualified dividends','Qualified dividend'],
+  ['ond','Other dividends','Ordinary dividend'],['reit','REIT dividends','Ordinary REIT'],['treasury','Treasury interest','Federal ordinary'],['iraWithdraw','IRA withdrawals','Ordinary'],['rothConvert','Roth conversions','Ordinary'],['otherIncome','Other ordinary income','Ordinary'],['rental','Rental (net)','Ordinary'],['interest','Interest','Ordinary'],
+  ['stg','Short-term gains','Ordinary'],['ltg','Long-term gains','Fed 0/15/20%']];
+var MARGKEY={salary:'salary',rsu:'rsu',spouseWages:'spouseWages',qd:'qd',ond:'ond',reit:'reit',treasury:'treasury',iraWithdraw:'iraWithdraw',rothConvert:'rothConvert',otherIncome:'otherIncome',rental:'rental',interest:'interest',stg:'stg',ltg:'ltg'};
+function compStr(m){
+  var p=[];
+  if(Math.abs(m.fed)>=.0005)p.push(pc0(m.fed)+' fed');
+  if(Math.abs(m.ca)>=.0005)p.push(pc0(m.ca)+' CA');
+  if(Math.abs(m.niit)>=.0005)p.push(pc0(m.niit)+' NIIT');
+  if(Math.abs(m.med)>=.0005)p.push(pc0(m.med)+' Add’l Medicare');
+  return p.join(' + ');
+}
+
+function update(){
+  var st=taxOf(S),Y=YEARS[S.year]||YEARS[DEFAULT_YEAR],g=Y.caProjected?Math.min(15,Math.max(-5,+S.caIdx||0)):0;
+  renderYear(Y,g);
+  var r=compute(S);
+  var mg={};TYPES.forEach(function(t){mg[t[0]]=marg(MARGKEY[t[0]]);});
+  var mTsy=marg('treasury');
+  var mI=mg.interest,mL=mg.ltg,mQ=mg.qd,mS=mg.salary,mO=mg.ond,mR=mg.rental,mReit=marg('reit');
+
+  /* deduction placeholders */
+  $('ph-fed').textContent='(standard '+usd(st.std)+')';
+  $('ph-ca').textContent='(standard '+usd(st.caStd)+')';
+  $('i-dedFed').placeholder=usd(st.std).replace('$','');
+  $('i-dedCA').placeholder=usd(st.caStd).replace('$','');
+
+  /* snapshot */
+  $('snap-sub').textContent='('+st.name+', CA resident, '+S.year+')';
+  $('k-total').textContent=usd(r.total);
+  $('k-eff').textContent=r.gross>0?(r.total/r.gross*100).toFixed(1)+'%':'–';
+  $('k-gross').textContent=usd(r.gross);
+  $('k-marg').textContent=pc(mI.total);
+  var wl=validate();var wb=$('warn');
+  if(wl.length){wb.hidden=false;wb.innerHTML='<b class="strong">Input checks</b><ul class="bul">'+wl.map(function(x){return'<li>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</li>';}).join('')+'</ul>';}else{wb.hidden=true;wb.innerHTML='';}
+  var rows='<thead><tr><th class="l" style="text-align:left">Income</th><th>Amount</th><th class="l" style="text-align:left">Tax on your next dollar</th><th>Total</th></tr></thead><tbody>';
+  TYPES.forEach(function(t){
+    var amt=S[t[0]]||0,m=mg[t[0]];
+    rows+='<tr'+(amt===0?' class="dim"':'')+'><td class="l">'+t[1]+'</td><td class="num">'+usd(amt)+'</td><td class="l small">'+compStr(m)+'</td><td class="num strong">'+pc(m.total)+'</td></tr>';
+  });
+  rows+='<tr class="t-total"><td class="l">Total gross income</td><td class="num strong">'+usd(r.gross)+'</td><td class="l small" colspan="2">Federal taxable '+usd(r.taxable)+' (ordinary '+usd(r.ord)+' + qualified div. &amp; gains '+usd(r.pref)+')</td></tr></tbody>';
+  $('t-types').innerHTML=rows;
+
+  var parts=[
+    {c:'s-fed',n:'Federal, ordinary income',v:r.taxOrd},
+    {c:'s-fedp',n:'Federal, dividends &amp; gains',v:r.taxPref},
+    {c:'s-niit',n:'NIIT 3.8%',v:r.niit},
+    {c:'s-med',n:'Add’l Medicare 0.9%',v:r.med},
+    {c:'s-ca',n:'California',v:r.ca}];
+  var sb='',lg='';
+  parts.forEach(function(p){
+    var w=r.total>0?p.v/r.total*100:0;
+    if(w>0)sb+='<div class="'+p.c+'" style="width:'+w+'%" title="'+p.n.replace(/&amp;/g,'&')+' '+usd(p.v)+'">'+(w>11?usd(p.v):'')+'</div>';
+    lg+='<span><i class="'+p.c+'"></i>'+p.n+' '+usd(p.v)+'</span>';
+  });
+  $('splitbar').innerHTML=sb||'<div style="width:100%;background:var(--hair);color:var(--ink)">No tax on these numbers</div>';
+  $('splitlegend').innerHTML=lg;
+
+  var ordRate=rateAt(st.fed,r.ord),nextT=null,nextR=null;
+  for(var i=0;i<st.fed.length;i++){if(st.fed[i][0]>r.ord){nextT=st.fed[i][0];nextR=st.fed[i][1];break;}}
+  var room='';
+  room+=nextT===null?'<div>You are in the top federal bracket (<b>'+pc0(ordRate)+'</b>) for ordinary income.</div>'
+    :'<div><b>Room in your '+pc0(ordRate)+' bracket:</b> '+usd(nextT-r.ord)+' more ordinary income before the '+pc0(nextR)+' bracket.</div>';
+  if(r.top<st.ltZ)room+='<div><b>Room in the 0% band:</b> '+usd(st.ltZ-r.top)+' of gains &amp; qualified dividends at 0% federal.</div>';
+  else if(r.top<st.ltF)room+='<div><b>Room before the 20% rate:</b> '+usd(st.ltF-r.top)+' more gains &amp; dividends at 15%. The 0% band ended at '+usd(st.ltZ)+'.</div>';
+  else room+='<div>Your top dollars of gains &amp; dividends are already at <b>20%</b> (above '+usd(st.ltF)+').</div>';
+  var niitNote=r.niitMagi>st.niit?'NIIT applies: '+usd(r.niit)+' on '+usd(Math.min(r.nii,Math.max(0,r.niitMagi-st.niit)))+' of investment income.':'MAGI is below the '+usd(st.niit)+' NIIT threshold.';
+  var medNote=(r.wages>st.medi)?'Additional Medicare: 0.9% on '+usd(r.wages-st.medi)+' of wages over '+usd(st.medi)+'.':'Wages are under the '+usd(st.medi)+' Additional Medicare threshold.';
+  room+='<div class="small">'+niitNote+' '+medNote+' Federal tax is '+usd(r.taxOrd)+' on ordinary + '+usd(r.taxPref)+' on dividends &amp; gains. California tax is '+usd(r.ca)+' on '+usd(r.caTaxable)+' taxable.</div>';
+  $('room').innerHTML=room;
+
+  /* stacking visual */
+  var D=Math.max(r.top*1.1,st.ltF*1.1,1000);
+  var x=function(v){return(v/D*100);};
+  var h='<div class="bar"><span class="lab">Ordinary income fills the brackets</span>';
+  for(var b=0;b<st.fed.length;b++){
+    var lo=st.fed[b][0],hi=st.fed[b+1]?st.fed[b+1][0]:Infinity,a=lo,e=Math.min(hi,r.ord);
+    if(e>a){var w=x(e-a);h+='<div class="seg1 bk'+b+'" style="left:'+x(a)+'%;width:'+w+'%" title="'+pc0(st.fed[b][1])+' bracket: '+usd(e-a)+'">'+(w>5?pc0(st.fed[b][1]):'')+'</div>';}
+  }
+  h+='</div><div class="bar"><span class="lab">Qualified dividends &amp; long-term gains stack on top</span>';
+  [[0,st.ltZ,'z0','0%'],[st.ltZ,st.ltF,'z15','15%'],[st.ltF,Infinity,'z20','20%']].forEach(function(bd){
+    var a=Math.max(r.ord,bd[0]),e=Math.min(r.top,bd[1]);
+    if(e>a){var w=x(e-a);h+='<div class="seg1 '+bd[2]+'" style="left:'+x(a)+'%;width:'+w+'%" title="'+bd[3]+': '+usd(e-a)+'">'+(w>6?bd[3]:'')+'</div>';}
+  });
+  h+='</div>';
+  h+='<div class="mark" style="left:'+x(st.ltZ)+'%"><span>0% ends '+usd(st.ltZ)+'</span></div>';
+  h+='<div class="mark'+(x(st.ltF)>70?' r':'')+'" style="left:'+x(st.ltF)+'%"><span>20% starts '+usd(st.ltF)+'</span></div>';
+  $('stack').innerHTML=h;
+  $('axis-end').textContent=usd(D);
+  var tx='';
+  if(r.pref<=0)tx='You have no qualified dividends or long-term gains, so everything is taxed at the ordinary brackets. Add some above to see where they land.';
+  else tx='Your <b>'+usd(r.ord)+'</b> of ordinary taxable income fills the brackets first. Your <b>'+usd(r.pref)+'</b> of dividends &amp; gains then sits on top: <b>'+usd(r.z)+'</b> at 0%, <b>'+usd(r.f)+'</b> at 15%, <b>'+usd(r.t)+'</b> at 20%.';
+  $('stack-txt').innerHTML=tx;
+
+  /* muni example: full-dollar incremental tax on the whole annual return */
+  var P=Math.max(0,+S.principal||0);
+  var rate=mI.total,rTsy=mTsy.total;
+  var exPct=pct01(S.muniExemptPct,100);
+  var R={cmf:investmentResult('muni',P,S.yCMF),mu:investmentResult('muni',P,S.yMuni),tsy:investmentResult('tsy',P,S.yTsy),corp:investmentResult('corp',P,S.yCorp),
+    div:investmentResult('div',P,S.yDiv),reit:investmentResult('reit',P,S.yReit),rent:investmentResult('rent',P,S.yRent)};
+  $('mx-rate').innerHTML='Next-dollar (marginal) rate on taxable bond interest: <b class="red strong">'+pc(rate)+'</b> ('+compStr(mI)+'); on Treasuries <b class="strong">'+pc(rTsy)+'</b>. The table below uses the <b>full-amount</b> tax on the whole return instead.';
+  var mxRows=[
+    {n:'CA muni fund (CMF)',s:exPct<100?exPct+'% exempt assumed':'100% exempt assumed',y:S.yCMF,r:R.cmf,muni:true},
+    {n:'CA muni (assumed)',s:'yield set in panel 8',y:S.yMuni,r:R.mu,muni:true},
+    {n:'U.S. Treasury (assumed)',s:'',y:S.yTsy,r:R.tsy},
+    {n:'Corporate bond, IG (assumed)',s:'',y:S.yCorp,r:R.corp}];
+  $('mx-body').innerHTML=mxRows.map(function(q){
+    var x=q.r;
+    return'<tr'+(q.muni?' class="on"':'')+'><td class="l"><b class="strong">'+q.n+'</b>'+(q.s?'<br><span class="small muted">'+q.s+'</span>':'')+'</td><td class="num">'+(+q.y||0).toFixed(2)+'%</td><td class="num">'+usd(x.income)+'</td><td class="num">'+usd(x.fed)+'</td><td class="num">'+usd(x.ca)+'</td><td class="num">'+usd(x.niit)+'</td><td class="num">'+usd(x.tax)+'</td><td class="num">'+pc(x.eff)+'</td><td class="num strong">'+usd(x.keep)+'</td><td class="num strong">'+(P>0?x.aty.toFixed(2)+'%':'–')+'</td></tr>';
+  }).join('');
+  var teyC=taxEquivYield(P,R.cmf.keep),teyA=taxEquivYield(P,R.mu.keep);
+  var beMuni=breakevenMuniYield(P,R.corp.keep);
+  var fm=function(v){return v===null?'n/a':v.toFixed(2)+'%';};
+  $('mx-keep').innerHTML='<b class="strong pur">Taxable-equivalent yield (solved numerically on your principal):</b> a '+(+S.yCMF||0).toFixed(2)+'% muni ≈ <b class="red strong">'+fm(teyC)+'</b> taxable bond; a '+(+S.yMuni||0).toFixed(2)+'% muni ≈ <b class="red strong">'+fm(teyA)+'</b>.<br>'
+    +'At '+(+S.yCMF||0).toFixed(2)+'% you keep <b class="strong">'+sgn(R.cmf.keep-R.tsy.keep)+'/yr</b> vs. the Treasury and <b class="strong">'+sgn(R.cmf.keep-R.corp.keep)+'/yr</b> vs. the corporate bond. At '+(+S.yMuni||0).toFixed(2)+'% the edge is <b class="strong">'+sgn(R.mu.keep-R.tsy.keep)+'</b> and <b class="strong">'+sgn(R.mu.keep-R.corp.keep)+'</b>. '
+    +'To match the corporate bond after tax, a muni (with the exempt share above) would need about <b class="strong">'+fm(beMuni)+'</b>. This ignores credit, duration and liquidity differences.';
+
+  /* panel 2, 3, 4 */
+  $('fed-sub').textContent=st.name+' (taxable income). Your ordinary taxable income is '+usd(r.ord)+'.';
+  $('t-fed').innerHTML='<thead><tr><th class="l" style="text-align:left">Taxable income</th><th>Marginal rate</th></tr></thead><tbody>'+bracketRows(st.fed,r.ord)+'</tbody>';
+  $('ca-sub').textContent=st.name+' (CA taxable). Yours is '+usd(r.caTaxable)+'.';
+  $('t-ca').innerHTML='<thead><tr><th class="l" style="text-align:left">CA taxable income</th><th>Marginal rate</th></tr></thead><tbody>'+bracketRows(st.ca,r.caTaxable)+'</tbody>';
+  $('t-other').innerHTML='<tbody>'
+    +'<tr><td class="l">Standard deduction ('+st.name.replace('Married filing jointly','MFJ').replace('Head of household','HoH')+')</td><td class="l">'+usd(st.std)+'</td></tr>'
+    +'<tr><td class="l" rowspan="3">Long-term capital gains &amp; qualified dividends</td><td class="l"><b class="strong">0%</b> ($0 – '+usd(st.ltZ)+')</td></tr>'
+    +'<tr><td class="l"><b class="strong">15%</b> ('+usd(st.ltZ+1)+' – '+usd(st.ltF)+')</td></tr>'
+    +'<tr><td class="l"><b class="strong">20%</b> (over '+usd(st.ltF)+')</td></tr>'
+    +'<tr><td class="l">Net Investment Income Tax (NIIT)</td><td class="l"><b class="strong">3.8%</b> (MAGI &gt; '+usd(st.niit)+')</td></tr>'
+    +'<tr><td class="l">Medicare Additional Tax (wages)</td><td class="l"><b class="strong">0.9%</b> (wages &gt; '+usd(st.medi)+')</td></tr>'
+    +'<tr><td class="l">State tax on Social Security</td><td class="l"><b class="strong">None</b> <span class="small">(CA does not tax Social Security)</span></td></tr>'
+    +'<tr style="background:var(--red-bg)"><td class="l">CA tax on gains &amp; dividends</td><td class="l"><b class="strong">Ordinary CA rates</b> <span class="small">(no CA capital-gains break)</span></td></tr>'
+    +'<tr><td class="l">Alternative Minimum Tax (AMT)</td><td class="l"><b class="strong">Varies</b> <span class="small">('+S.year+' exemption '+(S.status==='mfj'?usd(Y.amt.mfj)+' MFJ':usd(Y.amt.unm)+(S.status==='single'?' single':' head of household'))+'; can affect some muni bonds)</span></td></tr>'
+    +'</tbody>';
+
+  /* panel 5 */
+  $('p5-sub').textContent=st.name+', CA resident. Federal '+S.year+' + CA '+S.year+(Y.caProjected?' (projected)':'')+' rates.';
+  function setRow(id,fed,ca,niit,ord,lt){var tr=$(id);tr.querySelector('.o-fed').textContent=fed;tr.querySelector('.o-ca').textContent=ca;tr.querySelector('.o-niit').textContent=niit;tr.querySelector('.o-ord').textContent=ord;tr.querySelector('.o-lt').textContent=lt;}
+  $('p5you-t').textContent=usd(r.taxable);
+  setRow('p5you',pc0(mI.fed),pc(mI.ca).replace(/\.0%$/,'.0%'),pc(mI.niit),pc(mI.total),pc(mL.total));
+  for(var n=0;n<8;n++){
+    var T=S.lvl[n]||0,q=levelRates(T,st);
+    setRow('p5r'+n,pc0(q.fed),pc(q.ca),pc(q.niit),pc(q.ord),pc(q.lt));
+  }
+
+  /* panel 6 */
+  var cols=S.lvl6.map(function(T){return levelRates(T||0,st);});
+  var youRec=Math.min(mI.fed,.25)+mI.ca+mI.niit;
+  var you={ord:pc(mI.total),lt:pc(mL.total),tsy:pc(mTsy.total),sale:pc(mL.total)+' / '+pc(youRec),opt:pc(mS.total),rent:pc(mR.total),reit:pc(mReit.total)};
+  var spec=[
+    ['Interest (banks, CDs, bonds)','Ordinary income (federal + CA + NIIT)','ord'],
+    ['Short-term capital gains (≤ 1 year)','Ordinary income','ord'],
+    ['Long-term capital gains (> 1 year)','Federal 0/15/20% <b class="strong">+ CA ordinary rate</b> + NIIT','lt','y'],
+    ['Qualified dividends (U.S. stocks)','Federal 0/15/20% <b class="strong">+ CA ordinary rate</b> + NIIT','lt','y'],
+    ['REIT distributions (ordinary portion)','Ordinary dividends, with a possible 20% federal §199A deduction on qualified REIT dividends. Capital-gain distributions and return of capital are taxed differently (see Form 1099-DIV)','reit'],
+    ['Real estate rental income','Ordinary income on net taxable profit (after expenses and depreciation); NIIT only if passive','rent'],
+    ['Real estate depreciation','Deductible now; recaptured at sale','ded'],
+    ['Real estate sale (> 1 year) <span class="small">(illustrative; not in your totals)</span>','Gain at LTCG rates / depreciation-related unrecaptured §1250 gain at up to a 25% federal maximum (not a flat rate), plus CA + NIIT','sale','s'],
+    ['Treasury bonds / T-bills','Federal tax only (exempt from CA tax)','tsy'],
+    ['Municipal bonds (CA-issued)','Exempt only if qualifying CA-issued bonds; fund payouts can include taxable portions','muni','g'],
+    ['Cryptocurrency (> 1 year)','LTCG rates (same as stocks, incl. CA)','lt','y'],
+    ['Cryptocurrency (≤ 1 year)','Ordinary income','ord'],
+    ['Options (employee NSOs, ISOs, etc.)','NSOs are wages (Additional Medicare, no NIIT); ISOs follow AMT / LTCG rules','opt']];
+  var tb='';
+  spec.forEach(function(sp){
+    var cls=sp[3]==='y'?' style="background:var(--yellow)"':(sp[3]==='g'?' style="background:var(--green-bg)"':'');
+    var row='<tr'+cls+'><td class="l" style="text-align:left">'+sp[0]+'</td><td class="small" style="text-align:left">'+sp[1]+'</td>';
+    if(sp[2]==='ded'){row+='<td colspan="7" class="grn">Deduction: saves tax at your ordinary rate now, taxed back at sale</td></tr>';tb+=row;return;}
+    var v=function(k){return k==='muni'?'0%':k==='sale'?you.sale:you[k];};
+    row+='<td class="num strong'+(sp[3]==='s'?' small':'')+'" style="background:var(--hl)">'+v(sp[2])+'</td>';
+    cols.forEach(function(q){
+      var t;
+      switch(sp[2]){case'ord':t=pc(q.ord);break;case'rent':t=pc(q.ord);break;case'reit':t=pc(q.ord-.2*q.fed);break;case'lt':t=pc(q.lt);break;case'tsy':t=pc(q.tsy);break;case'muni':t='0%';break;case'opt':t=pc(q.opt);break;case'sale':t=pc(q.lt)+' / '+pc(q.rec);break;}
+      row+='<td class="num strong'+(sp[3]==='s'?' small':'')+'">'+t+'</td>';
+    });
+    tb+=row+'</tr>';
+  });
+  $('p6-body').innerHTML=tb;
+
+  /* panel 7 */
+  var approx=rate<1?(+S.yMuni||0)/(1-rate):0;
+  $('tey').innerHTML='<b class="strong">Example with your numbers:</b><br>'
+    +'Next-dollar approximation: '+(+S.yMuni||0).toFixed(2)+'% ÷ (1 – '+rate.toFixed(3)+') = <b class="strong">'+approx.toFixed(2)+'%</b> <span class="small muted">(only exact for small amounts far from any threshold)</span><br>'
+    +'Full-dollar, solved on '+usd(P)+': <b class="red strong" style="font-size:18px">'+fm(teyA)+'</b>';
+
+  /* panel 8: both methods side by side */
+  $('p8-sub').textContent='Principal '+usd(P)+' each, taxed alone on top of your income. Next-$ rates: '+pc(rate)+' ordinary, '+pc(mQ.total)+' qualified dividends.';
+  var exF=1-exPct/100,shF=1-pct01(S.rentShelterPct,0)/100;
+  var defs={muni:[S.yMuni,mI.total*exF,R.mu],tsy:[S.yTsy,rTsy,R.tsy],corp:[S.yCorp,mI.total,R.corp],div:[S.yDiv,mQ.total,R.div],reit:[S.yReit,mReit.total,R.reit],rent:[S.yRent,mR.total*shF,R.rent]};
+  var best=-1,bk='';
+  Object.keys(defs).forEach(function(k){var at=defs[k][2].aty;if(at>best){best=at;bk=k;}});
+  Object.keys(defs).forEach(function(k){
+    var tr=document.querySelector('tr[data-r='+k+']'),d=defs[k];
+    var mark=(k==='tsy'?'*':k==='div'?'†':'');
+    tr.querySelector('.o-mrate').textContent=pc(d[1])+mark;
+    tr.querySelector('.o-rate').textContent=pc(d[2].eff);
+    var td=tr.querySelector('.o-at');td.textContent=P>0?d[2].aty.toFixed(2)+'%':'–';td.className='o-at num strong';
+    tr.style.background=(k===bk&&P>0)?'var(--green-bg)':'';
+  });
+
+  /* assumptions in force */
+  var stdTxt=(S.dedFed===''?'standard ('+usd(st.std)+')':'custom ('+usd(S.dedFed)+')')+' federal; '+(S.dedCA===''?'standard ('+usd(st.caStd)+')':'custom ('+usd(S.dedCA)+')')+' California';
+  var A=[
+    '<b>Filing status:</b> '+st.name+'. <b>Tax year:</b> '+Y.assump(g),
+    '<b>Residency:</b> California resident all year; no other state tax.',
+    '<b>Rental income:</b> '+(S.passive?'treated as passive, so it counts toward NIIT':'treated as non-passive, so it is excluded from NIIT')+'. The amount entered is net taxable profit unless you fill the expense/depreciation fields.',
+    '<b>Deductions:</b> '+stdTxt+'. 401(k), IRA and HSA amounts are taken as entered, with no limit or eligibility check. CA conforms to the 401(k) deferral and to the IRA deduction as modeled here, but not to the HSA deduction (added back).',
+    '<b>REIT §199A:</b> '+reitPctShow()+'% of REIT dividends assumed to qualify (holding period met); deduction limited to 20% of taxable income minus net capital gain; federal only.',
+    '<b>Medicare wages:</b> salary + bonus + RSUs + spouse/other wages ('+usd(r.wages)+'). 401(k) deferrals do not reduce Medicare wages. Actual employer withholding starts at $200,000 per employer; the return reconciles at the filing threshold.',
+    '<b>Hypothetical investments:</b> each is taxed alone as '+(S.alreadyIncluded?'an amount already inside your entered income (removed from the baseline, then added back)':'an addition above your entered income')+', using the full-dollar difference between two complete computations. Muni income is '+exPct+'% exempt (qualifying CA-issued bonds); rental yield is '+pct01(S.rentShelterPct,0)+'% sheltered by depreciation.',
+    '<b>Not modeled:</b> credits, AMT, itemized deductions / SALT, loss limits and carryovers, other payroll taxes, property sale recapture, IRMAA premiums.'];
+  $('assump').innerHTML=A.map(function(x){return'<li>'+x+'</li>';}).join('');
+
+  /* tax bridge */
+  var B=[];
+  function sec(t){B.push('<tr class="bsec"><td colspan="3">'+t+'</td></tr>');}
+  function ln(l,v,n,c){B.push('<tr'+(c?' class="'+c+'"':'')+'><td class="l">'+l+'</td><td class="num">'+v+'</td><td class="l small muted">'+(n||'')+'</td></tr>');}
+  sec('1. Income by source (tax-exempt muni interest left out)');
+  ln('Wages: salary, bonus, RSUs, spouse/other',usd(r.wages),'Also the Additional Medicare wage base');
+  ln('Qualified dividends',usd(S.qd),'Federal 0/15/20% stacking; ordinary rates in CA');
+  ln('Other and REIT ordinary dividends',usd((S.ond||0)+(S.reit||0)));
+  ln('Interest and Treasury interest',usd((S.interest||0)+(S.treasury||0)),'Treasury interest is exempt from CA tax');
+  ln('Rental, net taxable profit',usd(r.rentalNet),S.passive?'Passive, so NII':'Non-passive, not NII');
+  ln('Short-term and long-term gains',usd((S.stg||0)+(S.ltg||0)));
+  ln('IRA withdrawals, Roth conversions, other',usd((S.iraWithdraw||0)+(S.rothConvert||0)+(S.otherIncome||0)));
+  ln('Gross income',usd(r.gross),'','tot');
+  if(S.muniInterest)ln('Memo: tax-exempt muni interest (not in gross)',usd(S.muniInterest),'Counts only toward the IRMAA MAGI estimate');
+  sec('2. Pre-tax payroll deductions and adjustments');
+  ln('401(k) deferrals',usd(-(S.k401||0)),'Not checked against limits');
+  ln('Deductible IRA contribution',usd(-(S.iraDed||0)),'Eligibility not checked');
+  ln('HSA deduction',usd(-(S.hsaDed||0)),'Federal only; CA adds it back');
+  ln('Federal AGI',usd(r.agi),'','tot');
+  sec('3. MAGI measures');
+  ln('NIIT MAGI',usd(r.niitMagi),'AGI plus your NIIT adjustment');
+  ln('IRMAA MAGI (estimate for this tax year)',usd(r.irmaaMagi),'Medicare generally uses the return from two years earlier (exceptions exist). Premiums are not computed.');
+  sec('4. Federal taxable income');
+  ln('Federal deduction',usd(-r.dedFed),S.dedFed===''?'Standard':'Custom');
+  ln('Qualified REIT §199A deduction',usd(-r.qbiDed),'Simplified, federal only');
+  ln('Federal taxable income',usd(r.taxable),'','tot');
+  ln('of which ordinary',usd(r.ord),'Fills the ordinary brackets first');
+  ln('of which qualified dividends and long-term gains',usd(r.pref),'Stacked on top: '+usd(r.z)+' at 0%, '+usd(r.f)+' at 15%, '+usd(r.t)+' at 20%');
+  sec('5. Federal tax and surtaxes');
+  ln('Ordinary income tax',usd(r.taxOrd));
+  ln('Qualified dividend / long-term gain tax',usd(r.taxPref));
+  ln('Net Investment Income Tax',usd(r.niit),'3.8% × lesser of NII ('+usd(r.nii)+') and MAGI over '+usd(st.niit)+' ('+usd(Math.max(0,r.niitMagi-st.niit))+')');
+  ln('Additional Medicare Tax',usd(r.med),'0.9% × Medicare wages over '+usd(st.medi)+' ('+usd(Math.max(0,r.wages-st.medi))+')');
+  sec('6. California');
+  ln('Starting point: federal AGI',usd(r.agi));
+  if(S.hsaDed)ln('Add back: HSA deduction',usd(S.hsaDed),'CA does not conform');
+  if(S.treasury)ln('Less: Treasury interest',usd(-S.treasury),'Exempt from CA tax');
+  if(S.caAdjust)ln('Your CA adjustment',usd(S.caAdjust));
+  ln('California deduction',usd(-r.dedCA),S.dedCA===''?'Standard':'Custom');
+  ln('California taxable income',usd(r.caTaxable),'','tot');
+  ln('California tax before credits',usd(r.ca),'Includes the 1% surcharge over $1,000,000');
+  sec('7. Result');
+  ln('Modeled total (not a full household tax burden)',usd(r.total),'','tot');
+  ln('Average: modeled total ÷ gross income',r.gross>0?(r.total/r.gross*100).toFixed(1)+'%':'–','A blended share, not the rate on any one dollar');
+  ln('Next dollar of ordinary investment income',pc(mI.total),'Marginal federal + CA + NIIT');
+  ln('Left out','','Credits (incl. CA exemption credits), AMT, itemized deductions / SALT, other payroll taxes, loss limits, property sale recapture');
+  $('t-bridge').innerHTML='<tbody>'+B.join('')+'</tbody>';
+}
+function reitPctShow(){return pct01(S.reitQualifiedPct,100);}
+function renderYear(Y,g){
+  $('caidx-wrap').hidden=!Y.caProjected;
+  $('yr-note').innerHTML='<div class="yb-chips"><span class="chip ok">'+Y.fedChip+'</span><span class="chip '+(Y.caProjected?'proj':'ok')+'">'+Y.caChip+'</span></div>'+Y.note;
+  $('ca-sched').textContent=Y.caSched;
+  $('ca-note').textContent=Y.caShort(g);
+  $('foot-src').textContent=Y.foot(g);
+  $('src-yr').innerHTML=Y.src;
+  $('src-chk').textContent=Y.checked;
+  var ys=document.querySelectorAll('.yr');for(var i=0;i<ys.length;i++)ys[i].textContent=S.year;
+}
+
+buildInputs();
+update();
+window.rdTax={compute:compute,marg:marg,levelRates:levelRates,incrementalTax:incrementalTax,investmentResult:investmentResult,taxEquivYield:taxEquivYield,breakevenMuniYield:breakevenMuniYield,validate:validate,update:update,get state(){return S;},get TAX(){return tableFor(S.year,S.caIdx);},tableFor:tableFor,YEARS:YEARS,setYear:function(y){S.year=+y;save();syncInputs();update();}};
+})();
+</script>
+</body></html>

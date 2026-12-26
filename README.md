@@ -1,77 +1,82 @@
-# Income Tax Calculator
+# Income Tax for Dummies
 
-A simple, interactive income tax calculator that provides detailed tax breakdowns for different filing statuses. Built with vanilla HTML, CSS, and JavaScript for easy calculation of federal income taxes.
+An interactive, hand-drawn-style income tax explainer for **California residents**. Enter your own numbers, pick tax year **2026 or 2027**, and see your federal and California income tax, the rate on your next dollar, and how different investments compare after tax.
 
-**🔗 [Live Demo](https://btaira.github.io/IncomeTaxCalculator/tax-breakdown.html)**
+**🔗 [Open the live page](https://btaira.github.io/IncomeTaxCalculator/)**
 
-## Features
+![Income Tax for Dummies, filled in with made-up example numbers](images/calculator-screenshot.png)
 
-- **Interactive Income Input**: Enter your income via text input or slider
-- **Real-time Calculations**: Instant tax calculations as you adjust income
-- **Multiple Filing Statuses**: Support for different tax filing categories
-- **Detailed Tax Breakdown**: Visual representation of tax liability and effective tax rates
-- **Dark Theme**: Modern, easy-on-the-eyes interface
-- **Responsive Design**: Works on desktop and mobile devices
-- **No Dependencies**: Pure HTML, CSS, and JavaScript—no external libraries required
+*The numbers in the screenshot are a made-up example. The page starts blank.*
 
-## Overview
+## What it does
 
-This calculator helps you understand your federal income tax obligations by showing:
-- Gross income
-- Taxable income
-- Tax liability for your filing status
-- Effective tax rate
-- Visual breakdown of tax calculations
+- **Tax year switch**: 2026 or 2027. For 2027 you can set an assumed California indexing rate.
+- **Filing statuses**: married filing jointly, single, head of household.
+- **Income types**: wages, RSUs, dividends, REIT dividends, interest, Treasury interest, rental income, short- and long-term gains, IRA withdrawals, Roth conversions and more.
+- **Your tax snapshot**: total modeled tax, average rate, and the tax on your next dollar of each income type.
+- **Stacking chart**: which of your gains and qualified dividends land in the 0%, 15% and 20% federal bands.
+- **CA muni comparison**: after-tax income and taxable-equivalent yield, solved on the full dollar amount.
+- **Tax bridge**: a line-by-line walk from gross income to the modeled total.
+- **Reference panels**: brackets, combined marginal rates, rates by investment type, and muni basics.
 
-## Screenshot
+Works on desktop and mobile, in light and dark mode.
 
-![Tax Calculator Screenshot](images/calculator-screenshot.png)
+## What is and isn't modeled
 
-## Usage
+| Included | Not included |
+|---|---|
+| Federal income tax, including 0/15/20% rates on gains and qualified dividends | Social Security, regular Medicare and CA SDI payroll taxes |
+| 3.8% Net Investment Income Tax | Tax credits, including CA exemption credits |
+| 0.9% Additional Medicare Tax | Alternative Minimum Tax |
+| California income tax, including the 1% surcharge over $1 million | Itemized deductions and the SALT cap (you can type in your own deduction total) |
+| Simplified §199A deduction on REIT dividends | Loss limits, carryovers and depreciation recapture |
 
-### Online
-Visit the [live demo](https://btaira.github.io/IncomeTaxCalculator/tax-breakdown.html) to use the calculator directly in your browser.
+## Where the figures come from
 
-### Local
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/btaira/IncomeTaxCalculator.git
-   cd IncomeTaxCalculator
-   ```
-2. Open `tax-breakdown.html` in your web browser
-3. Enter your income using the input field or slider
-4. Select your filing status (Single, Married, Head of Household, etc.)
-5. View your tax breakdown instantly
+Last checked **December 26, 2026**.
 
-## File Structure
+| Figures | Status | Source |
+|---|---|---|
+| Federal 2026 | Final | [IRS Rev. Proc. 2025-32](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf) |
+| Federal 2027 | Final | [IRS Rev. Proc. 2026-35](https://www.irs.gov/pub/irs-drop/rp-26-35.pdf) |
+| California 2026 brackets | Published | [FTB 2026 tax rate schedules](https://www.ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf) |
+| California 2026 standard deduction | Published | [FTB Tax News, October 2026](https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html) |
+| California 2027 | **Projected** | 2026 schedule plus your indexing assumption. FTB has not published 2027 figures. |
+| Fund yields and fees (CMF, CATF) | Dated snapshots | Linked in panel 9 of the page |
+| PIMCO PCTTX expense ratio | Unverified | Marked as unverified on the page |
+
+## Privacy
+
+Your numbers stay in your browser (`localStorage`) and are not sent anywhere. The page loads its fonts from Google Fonts, and falls back to system fonts if they are unavailable.
+
+## Run it locally
+
+```bash
+git clone https://github.com/btaira/IncomeTaxCalculator.git
+cd IncomeTaxCalculator
+```
+
+Then open `index.html` in a browser. There is nothing to install or build.
+
+## Files
 
 ```
 IncomeTaxCalculator/
-├── README.md              # This file
-├── tax-breakdown.html     # Main calculator application
-└── .git/                  # Git repository files
+├── index.html           # The whole page: layout, tax tables and calculations
+├── tax-breakdown.html   # Redirect from the old address
+├── images/
+│   └── calculator-screenshot.png
+└── README.md
 ```
 
-## How It Works
+## Adding a tax year
 
-The calculator:
-1. Takes your gross income as input
-2. Applies applicable deductions and exemptions based on filing status
-3. Calculates federal income tax using current tax brackets
-4. Displays comprehensive breakdown of your tax liability
+All tax tables are in the `YEARS` object in `index.html`. Add one entry per year; the year switch picks it up. When FTB publishes 2027 figures, give 2027 its own California table and set `caProjected` to `false`.
 
 ## Disclaimer
 
-This calculator provides estimates for educational and informational purposes only. For accurate tax calculations, please consult with a qualified tax professional or use official IRS resources.
+An educational planning model, not tax-return software or tax advice. Check your situation with a tax professional, the [IRS](https://www.irs.gov/) and the [FTB](https://www.ftb.ca.gov/).
 
-## License
+## License and contributing
 
-This project is open source and available for personal and educational use.
-
-## Contributing
-
-Contributions are welcome! Feel free to submit pull requests or open issues for improvements.
-
----
-
-**Note**: Tax calculations are based on 2025 federal tax brackets. Updates may be needed annually as tax laws change.
+Open source and available for personal and educational use. Issues and pull requests are welcome.
