@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Income Tax for Dummies</title>
+<script>/* Saved theme, before first paint. The key is shared by every btaira.github.io page. */
+try { const t = localStorage.getItem('bt-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
 <meta name="description" content="Interactive income tax explainer for California residents. Enter your own income, choose tax year 2026 or 2027, and see federal and California brackets, how dividends and gains stack, NIIT and muni tax-equivalent yields.">
 <link rel="canonical" href="https://btaira.github.io/IncomeTaxCalculator/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E">
@@ -182,11 +184,58 @@ tr.tot td{background:var(--hl)}
 .chip{display:inline-block;padding:1px 10px;border-radius:999px;border:2px solid;font-size:14px;line-height:1.3}
 .chip.ok{color:var(--green);background:var(--green-bg);border-color:var(--green)}
 .chip.proj{color:var(--orange);background:var(--orange-bg);border-color:var(--orange)}
+
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light !important; }
+:root[data-theme="dark"] { color-scheme: dark !important; }
+
+/* Site controls: All sites, GitHub, theme. Same block on every btaira.github.io page. */
+.site-nav, .verbar { --bg: var(--card); --text: var(--ink); }
+.site-nav { display: flex; align-items: center; gap: 1.25rem; color: var(--text); font-weight: 600; font-size: .92rem; }
+.site-nav a, .site-theme { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 40px; color: inherit; text-decoration: none; white-space: nowrap; }
+.site-nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.site-nav svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+.site-theme { position: relative; padding-left: 1.25rem; border-left: 1px solid var(--line); }
+.site-theme select { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; min-height: 40px; padding: 0 1.35rem 0 0; cursor: pointer; }
+.site-theme option { background: var(--bg); color: var(--text); }
+.site-theme svg:last-child { position: absolute; right: 0; width: 14px; pointer-events: none; }
+@media (max-width: 760px) { /* icons only */
+  .site-nav { gap: 0; }
+  .site-nav a span, .site-theme svg:last-child { display: none; }
+  .site-nav a, .site-theme { width: 40px; padding: 0; border: 0; }
+  .site-nav svg { width: 21px; height: 21px; }
+  .site-theme select { position: absolute; inset: 0; width: 100%; padding: 0; font-size: 16px; opacity: 0; }
+  .site-theme:focus-within { outline: 2px solid currentColor; border-radius: 8px; }
+}
+
+/* Version box: version, snapshot, weak spots, next refresh. */
+.verbar {
+  display: flex; flex-wrap: wrap; gap: 2px; min-height: 2.6rem; overflow: hidden;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--line); font-size: .88rem;
+}
+.verbar > span { padding: .45rem .9rem; background: var(--bg); }
+.verbar .vb-ver { background: var(--vb-tag, #E1D6FA); color: #101B45; font-weight: 700; letter-spacing: .03em; }
+.verbar .vb-date { font-weight: 700; }
+.verbar .vb-stale { background: var(--vb-warn, #FFE3A0); color: #101B45; font-weight: 600; }
+.verbar .vb-fresh { flex: 1 1 200px; color: var(--muted); }
+@media (max-width: 1000px) { .verbar > span { flex: 1 1 auto; } }
+.site-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.verbar, .site-nav { font-size: 16px; }
+.hist { text-align: center; color: var(--muted); margin: 0; } .hist a { color: var(--blue); }
+@media print { .site-row { display: none; } }
 </style>
 </head>
 <body>
 
 <main class="wrap" id="app">
+
+<div class="site-row"><span></span>
+  <div class="site-nav" role="group" aria-label="Site">
+    <a href="https://btaira.github.io/ai-github-pages/" title="All sites" aria-label="All sites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>All sites</span></a>
+    <a href="https://github.com/btaira/IncomeTaxCalculator" title="GitHub repository" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22v-3.6c0-.9.1-1.4.6-1.9-3.7-.5-7.2-1.6-7.2-7A5.5 5.5 0 0 1 4 5.6 5.2 5.2 0 0 1 4.1 2S5.6 1.6 8 3.4a14 14 0 0 1 8 0C18.4 1.6 19.9 2 19.9 2a5.2 5.2 0 0 1 .1 3.6 5.5 5.5 0 0 1 1.6 3.9c0 5.4-3.5 6.5-7.2 7 .5.5.6 1.1.6 2V22M9 19.5c-4.8 1.7-4.6-2.7-7-2.7"/></svg><span>GitHub</span></a>
+    <label class="site-theme" title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="theme-icon" d=""/></svg><select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto" selected>Auto</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+  </div>
+</div>
 
 <header class="hdr">
   <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Money bag with a dollar sign">
@@ -198,6 +247,8 @@ tr.tot td{background:var(--hl)}
   <h1 class="title">INCOME TAX FOR <span class="rich">DUMMIES</span></h1>
   <div class="note">MAKE MORE<br>KEEP MORE<br>PAY THE RIGHT AMOUNT</div>
 </header>
+
+<div class="verbar" id="verbar" role="group" aria-label="Version and data dates"><span class="vb-ver">v1.0</span><span class="vb-date">Tax figures checked December 26, 2026</span><span class="vb-stale">California 2027 is projected, not published</span><span class="vb-fresh">Next refresh: no fixed date</span></div>
 
 <!-- ======== TAX YEAR ======== -->
 <section class="panel yearbar" aria-labelledby="h-yr">
@@ -471,7 +522,9 @@ tr.tot td{background:var(--hl)}
 
 <p class="foot"><span id="foot-src"></span> Marginal rates are found by adding a small amount of each income type and measuring the change in total tax, so bracket edges, NIIT and stacking are all included. Fund yields and fees are illustrative historical snapshots, not live. Excludes ordinary payroll taxes, tax credits, capital loss carryovers, AMT, passive-loss rules, real-estate recapture (panel 6 shows it only as an illustrative rate, not in your totals), tax-exempt fund allocation, detailed QBI limits, SALT phaseouts, and special capital-gain categories. Educational planning only, not tax-return software.</p>
 
-<section class="panel p-orange"><div class="ph">Model boundaries &amp; sources</div><p><span id="src-yr"></span> REIT deduction: <a href="https://www.irs.gov/newsroom/qualified-business-income-deduction" target="_blank" rel="noopener">IRS §199A</a>. NIIT: <a href="https://www.irs.gov/individuals/net-investment-income-tax" target="_blank" rel="noopener">IRS NIIT</a>. Additional Medicare: <a href="https://www.irs.gov/taxtopics/tc560" target="_blank" rel="noopener">IRS Topic 560</a>. CATF figures: <a href="https://res.americancentury.com/docs/california-municipal-bond-etf-catf-fact-sheet.pdf" target="_blank" rel="noopener">American Century fact sheet (9/30/26)</a>. Rules last checked <span id="src-chk"></span>. This dashboard is a scenario calculator: it does not establish the deductibility of entered amounts or calculate a complete tax return. Fund yields must be verified with the issuer before investing.</p></section></main>
+<section class="panel p-orange"><div class="ph">Model boundaries &amp; sources</div><p><span id="src-yr"></span> REIT deduction: <a href="https://www.irs.gov/newsroom/qualified-business-income-deduction" target="_blank" rel="noopener">IRS §199A</a>. NIIT: <a href="https://www.irs.gov/individuals/net-investment-income-tax" target="_blank" rel="noopener">IRS NIIT</a>. Additional Medicare: <a href="https://www.irs.gov/taxtopics/tc560" target="_blank" rel="noopener">IRS Topic 560</a>. CATF figures: <a href="https://res.americancentury.com/docs/california-municipal-bond-etf-catf-fact-sheet.pdf" target="_blank" rel="noopener">American Century fact sheet (9/30/26)</a>. Rules last checked <span id="src-chk"></span>. This dashboard is a scenario calculator: it does not establish the deductibility of entered amounts or calculate a complete tax return. Fund yields must be verified with the issuer before investing.</p></section><p class="hist"><span id="ver">v1.0</span> · <a href="https://github.com/btaira/IncomeTaxCalculator/commits/main/" target="_blank" rel="noopener">Version history</a></p>
+
+</main>
 
 <script>
 (function(){
@@ -1003,5 +1056,30 @@ buildInputs();
 update();
 window.rdTax={compute:compute,marg:marg,levelRates:levelRates,incrementalTax:incrementalTax,investmentResult:investmentResult,taxEquivYield:taxEquivYield,breakevenMuniYield:breakevenMuniYield,validate:validate,update:update,get state(){return S;},get TAX(){return tableFor(S.year,S.caIdx);},tableFor:tableFor,YEARS:YEARS,setYear:function(y){S.year=+y;save();syncInputs();update();}};
 })();
+</script>
+<script>
+{
+/* Theme chooser */
+const ICON = {
+  light: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6L20 4',
+  dark: 'M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z',
+  auto: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 2v20'
+};
+const root = document.documentElement, pick = document.getElementById('theme');
+let theme = 'auto';
+try { theme = localStorage.getItem('bt-theme') || 'auto'; } catch {}
+if (!ICON[theme]) theme = 'auto';
+const show = () => { pick.value = theme; document.getElementById('theme-icon').setAttribute('d', ICON[theme]); };
+const pin = () => { if (theme !== 'auto' && root.dataset.theme !== theme) root.dataset.theme = theme; };
+pick.addEventListener('change', () => {
+  theme = pick.value;
+  if (theme === 'auto') delete root.dataset.theme;
+  pin(); show();
+  try { localStorage.setItem('bt-theme', theme); } catch {}
+});
+/* Claude's artifact viewer also sets data-theme; a pinned choice wins over it. */
+new MutationObserver(pin).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+pin(); show();
+}
 </script>
 </body></html>

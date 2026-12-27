@@ -80,3 +80,12 @@ An educational planning model, not tax-return software or tax advice. Check your
 ## License and contributing
 
 Open source and available for personal and educational use. Issues and pull requests are welcome.
+
+## Versions
+
+The row at the top of the page shows the version, when the tax figures were last checked, what is still projected, and the next refresh. Its text is in `index.html`, so an old cached script cannot leave it empty. Update the version there and in the footer on every change.
+
+- **Minor (v1.0 → v1.1):** a content refresh, a fix, or a small change.
+- **Major (v1.x → v2.0):** a redesign, or a section added or removed.
+
+The [commit history](https://github.com/btaira/IncomeTaxCalculator/commits/main/) is the changelog: one commit per version, titled `v1.1: what changed`. The header links to all sites and to this repository, and its Light / Dark / Auto choice is shared by every btaira.github.io page.
