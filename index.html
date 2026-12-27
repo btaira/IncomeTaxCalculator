@@ -19,7 +19,7 @@ try { const t = localStorage.getItem('bt-theme'); if (t === 'light' || t === 'da
 :root{
   color-scheme:light;
   --paper:#fffdf7; --card:#ffffff; --ink:#1d2433; --muted:#566074; --line:#44506b; --hair:#d5dbea;
-  --blue:#2f5fd0; --blue-bg:#eaf1ff; --green:#23823d; --green-bg:#e9f7ec; --orange:#c96d10; --orange-bg:#fff2e0;
+  --blue:#2f5fd0; --blue-bg:#eaf1ff; --green:#1d7536; --green-bg:#e9f7ec; --orange:#a35600; --orange-bg:#fff2e0;
   --purple:#7a3fc0; --purple-bg:#f3eaff; --red:#c7263d; --red-bg:#ffe9ec; --hl:#ffe9a8; --yellow:#fff3b0;
   --thead:#e7edfb; --note:#fff3a6; --note-ink:#1d2433; --shadow:#c9ccd6;
   --b1:#dbe6ff; --b2:#bcd0fb; --b3:#9bb8f6; --b4:#7a9fee; --b5:#5a85e0; --b6:#3f69c8; --b7:#2b4fa6;
@@ -30,7 +30,7 @@ try { const t = localStorage.getItem('bt-theme'); if (t === 'light' || t === 'da
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#12151c; --card:#1a1f2b; --ink:#e9edf6; --muted:#a2abbd; --line:#7d8aa8; --hair:#2f384c;
+    --paper:#12151c; --card:#1a1f2b; --ink:#e9edf6; --muted:#aab3c5; --line:#7d8aa8; --hair:#2f384c;
     --blue:#8fb0ff; --blue-bg:#1d2a4d; --green:#6fd68a; --green-bg:#16301f; --orange:#ffb15e; --orange-bg:#3a2a14;
     --purple:#c39bff; --purple-bg:#2b1f45; --red:#ff7b8d; --red-bg:#3d1a22; --hl:#4d3f10; --yellow:#4d4510;
     --thead:#222b44; --note:#e8d768; --note-ink:#1d2433; --shadow:#05070b;
@@ -40,7 +40,7 @@ try { const t = localStorage.getItem('bt-theme'); if (t === 'light' || t === 'da
   }
 }
 :root[data-theme="dark"]{
-  --paper:#12151c; --card:#1a1f2b; --ink:#e9edf6; --muted:#a2abbd; --line:#7d8aa8; --hair:#2f384c;
+  --paper:#12151c; --card:#1a1f2b; --ink:#e9edf6; --muted:#aab3c5; --line:#7d8aa8; --hair:#2f384c;
   --blue:#8fb0ff; --blue-bg:#1d2a4d; --green:#6fd68a; --green-bg:#16301f; --orange:#ffb15e; --orange-bg:#3a2a14;
   --purple:#c39bff; --purple-bg:#2b1f45; --red:#ff7b8d; --red-bg:#3d1a22; --hl:#4d3f10; --yellow:#4d4510;
   --thead:#222b44; --note:#e8d768; --note-ink:#1d2433; --shadow:#05070b;
@@ -83,7 +83,7 @@ td.l,th.l{text-align:left}
 td.num,.num{font-variant-numeric:tabular-nums}
 .strong{-webkit-text-stroke:.5px currentColor}
 tr.on td{background:var(--hl)}
-tr.dim td{opacity:.55}
+tr.dim td{opacity:.7}
 .t-total td{background:var(--hl);font-weight:400}
 ul{list-style:none;padding:0}
 ul.bul li{position:relative;padding-left:15px;margin-bottom:6px}
@@ -248,7 +248,7 @@ tr.tot td{background:var(--hl)}
   <div class="note">MAKE MORE<br>KEEP MORE<br>PAY THE RIGHT AMOUNT</div>
 </header>
 
-<div class="verbar" id="verbar" role="group" aria-label="Version and data dates"><span class="vb-ver">v1.0</span><span class="vb-date">Tax figures checked December 26, 2026</span><span class="vb-stale">California 2027 is projected, not published</span><span class="vb-fresh">Next refresh: no fixed date</span></div>
+<div class="verbar" id="verbar" role="group" aria-label="Version and data dates"><span class="vb-ver">v1.1</span><span class="vb-date">Tax figures checked December 26, 2026</span><span class="vb-stale">California 2027 is projected, not published</span><span class="vb-fresh">Next refresh: no fixed date</span></div>
 
 <!-- ======== TAX YEAR ======== -->
 <section class="panel yearbar" aria-labelledby="h-yr">
@@ -522,7 +522,7 @@ tr.tot td{background:var(--hl)}
 
 <p class="foot"><span id="foot-src"></span> Marginal rates are found by adding a small amount of each income type and measuring the change in total tax, so bracket edges, NIIT and stacking are all included. Fund yields and fees are illustrative historical snapshots, not live. Excludes ordinary payroll taxes, tax credits, capital loss carryovers, AMT, passive-loss rules, real-estate recapture (panel 6 shows it only as an illustrative rate, not in your totals), tax-exempt fund allocation, detailed QBI limits, SALT phaseouts, and special capital-gain categories. Educational planning only, not tax-return software.</p>
 
-<section class="panel p-orange"><div class="ph">Model boundaries &amp; sources</div><p><span id="src-yr"></span> REIT deduction: <a href="https://www.irs.gov/newsroom/qualified-business-income-deduction" target="_blank" rel="noopener">IRS §199A</a>. NIIT: <a href="https://www.irs.gov/individuals/net-investment-income-tax" target="_blank" rel="noopener">IRS NIIT</a>. Additional Medicare: <a href="https://www.irs.gov/taxtopics/tc560" target="_blank" rel="noopener">IRS Topic 560</a>. CATF figures: <a href="https://res.americancentury.com/docs/california-municipal-bond-etf-catf-fact-sheet.pdf" target="_blank" rel="noopener">American Century fact sheet (9/30/26)</a>. Rules last checked <span id="src-chk"></span>. This dashboard is a scenario calculator: it does not establish the deductibility of entered amounts or calculate a complete tax return. Fund yields must be verified with the issuer before investing.</p></section><p class="hist"><span id="ver">v1.0</span> · <a href="https://github.com/btaira/IncomeTaxCalculator/commits/main/" target="_blank" rel="noopener">Version history</a></p>
+<section class="panel p-orange"><div class="ph">Model boundaries &amp; sources</div><p><span id="src-yr"></span> REIT deduction: <a href="https://www.irs.gov/newsroom/qualified-business-income-deduction" target="_blank" rel="noopener">IRS §199A</a>. NIIT: <a href="https://www.irs.gov/individuals/net-investment-income-tax" target="_blank" rel="noopener">IRS NIIT</a>. Additional Medicare: <a href="https://www.irs.gov/taxtopics/tc560" target="_blank" rel="noopener">IRS Topic 560</a>. CATF figures: <a href="https://res.americancentury.com/docs/california-municipal-bond-etf-catf-fact-sheet.pdf" target="_blank" rel="noopener">American Century fact sheet (9/30/26)</a>. Rules last checked <span id="src-chk"></span>. This dashboard is a scenario calculator: it does not establish the deductibility of entered amounts or calculate a complete tax return. Fund yields must be verified with the issuer before investing.</p></section><p class="hist"><span id="ver">v1.1</span> · <a href="https://github.com/btaira/IncomeTaxCalculator/commits/main/" target="_blank" rel="noopener">Version history</a></p>
 
 </main>
 
